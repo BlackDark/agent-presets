@@ -16,6 +16,7 @@
 # - release-please does not update lockfiles. A frozen lock needs a commit on the release branch
 #   and a workflow_dispatch of CI; a GITHUB_TOKEN push will not start CI.
 # - Grant `publish` every permission release.yml uses (add packages: write for GHCR).
+# - Repo setting: enable "Allow GitHub Actions to create and approve pull requests" (see stack/ci.md).
 name: Release Please
 
 on:
