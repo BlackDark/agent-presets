@@ -1,4 +1,81 @@
-# CI: path filters, tools, merge policy
+# CI, GitHub repo settings, rulesets
+
+## Repo settings
+
+Apply on every new repo (requires repo admin):
+
+- **Pull requests** (`Settings → General → Pull Requests`):
+  - Always suggest updating pull request branches (`allow_update_branch`)
+  - Allow auto-merge (`allow_auto_merge` — needed for Renovate `platformAutomerge`; only enable with a ruleset requiring `check`)
+  - Automatically delete head branches (`delete_branch_on_merge`)
+- **Actions workflow permissions** (`Settings → Actions → General → Workflow permissions`):
+  - Default token permissions: `read` (`default_workflow_permissions: "read"`; workflows declare write scopes explicitly)
+  - Allow GitHub Actions to create and approve pull requests (`can_approve_pull_request_reviews: true` — needed for `release-please` and PR-opening workflows)
+- **Sponsorships** (`Settings → General → Features → Sponsorships`):
+  - UI-only (no REST API). Whenever `.github/FUNDING.yml` is present, ask the user to enable Sponsorships so the Sponsor button renders.
+- **Public repos**: also enable private vulnerability reporting (see [Security](#security)).
+
+```sh
+gh api -X PATCH repos/<owner>/<repo> \
+  -F allow_update_branch=true \
+  -F allow_auto_merge=true \
+  -F delete_branch_on_merge=true
+
+gh api -X PUT repos/<owner>/<repo>/actions/permissions/workflow \
+  -f default_workflow_permissions=read \
+  -F can_approve_pull_request_reviews=true
+```
+
+## Ruleset (main)
+
+Branch ruleset (`Settings → Rules → Rulesets`) targeting `~DEFAULT_BRANCH`, enforcement `active`:
+
+- `deletion`: block branch deletion.
+- `non_fast_forward`: block force pushes.
+- `required_linear_history`: require linear history.
+- `pull_request`: `required_approving_review_count: 0` (raise for team repos), `allowed_merge_methods: ["rebase", "squash"]`.
+- `required_status_checks`: single check `check` from GitHub Actions (`integration_id: 15368`), `strict_required_status_checks_policy: false` (saves CI and matches `renovate-base` rebasing only on conflicts; if enabled, add `rebaseWhen: "behind-base-branch"` in `.github/renovate.json5`).
+- Private repos on personal GitHub Free lack rulesets (requires Pro/Team/Enterprise).
+
+```sh
+gh api -X POST repos/<owner>/<repo>/rulesets --input - <<'EOF'
+{
+  "name": "main",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "required_linear_history" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false,
+        "allowed_merge_methods": ["rebase", "squash"]
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [{ "context": "check", "integration_id": 15368 }]
+      }
+    }
+  ]
+}
+EOF
+```
+
+## Merge queues
+
+- Worth it for busy protected branches; costs CI runs and latency. Low volume: up-to-date branch checks instead.
+- Needs repo admin and an org repo (private: Enterprise Cloud) ([docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)).
+- Before enabling: add `merge_group` to every required workflow, run all areas on merge-group commits, test a queued merge and a failing check. Merge-group jobs stay read-only, no cache writes.
 
 ## Path filters
 
@@ -32,12 +109,6 @@
 - Committed generated output: regenerate, `git add --intent-to-add`, then `git diff --exit-code HEAD -- <output>` (catches deletions and new files).
 - Release jobs: test outputs on push, tag and dispatch; PR-only runs never exercise them.
 - Draft-to-ready gates: require checks from after the ready transition; a queued suite without runs is no evidence. A no-check fallback delay counts from the later of ready transition and newest suite.
-
-## Merge queues
-
-- Worth it for busy protected branches; costs CI runs and latency. Low volume: up-to-date branch checks instead.
-- Needs repo admin and an org repo (private: Enterprise Cloud) ([docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)).
-- Before enabling: add `merge_group` to every required workflow, run all areas on merge-group commits, test a queued merge and a failing check. Merge-group jobs stay read-only, no cache writes.
 
 ## Security
 

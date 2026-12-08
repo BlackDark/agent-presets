@@ -41,7 +41,7 @@ Copy snippets/ci.yml from BlackDark/agent-presets and adapt it to this repo.
 | Path | For |
 |---|---|
 | [`stack/core.md`](stack/core.md) | Default stack, tool installation rules (mise, rustup), verify command. Links the branches below |
-| [`stack/ci.md`](stack/ci.md) | CI path filters, actionlint install, merge queues |
+| [`stack/ci.md`](stack/ci.md) | GitHub repo settings, rulesets, CI path filters, actionlint install, merge queues, security |
 | [`stack/contracts.md`](stack/contracts.md) | Shared types between Go/Rust and TypeScript, OpenAPI |
 | [`stack/embedded-ui.md`](stack/embedded-ui.md) | UIs served by a device (ESP32, OpenWrt): strict-or-relaxed question, framework order |
 | [`stack/size-budget.md`](stack/size-budget.md) | Opt-in size budgets and a bundle report (treemap + Markdown per chunk) |
@@ -57,7 +57,7 @@ Copy snippets/ci.yml from BlackDark/agent-presets and adapt it to this repo.
 | [`snippets/release-please.yml`](snippets/release-please.yml), [`release-please-config.json`](snippets/release-please-config.json), [`release-please-manifest.json`](snippets/release-please-manifest.json) | Conventional Commits → release PR → tag + GitHub release; calls `release.yml` with the tag |
 | [`snippets/docker-release.yml`](snippets/docker-release.yml) | Tag → multi-arch image on GHCR (native arm64) + GitHub release |
 | [`templates/renovate.template.json5`](templates/renovate.template.json5) | `.github/renovate.json5` for every repo: extends `renovate-base`; adds Node group, majors by hand |
-| [`templates/FUNDING.yml`](templates/FUNDING.yml) | `.github/FUNDING.yml`: Ko-fi and GitHub Sponsors. New repo: add it. Existing repo: ask first |
+| [`templates/FUNDING.yml`](templates/FUNDING.yml) | `.github/FUNDING.yml`: Ko-fi and GitHub Sponsors (enable Sponsorships in repo settings). New repo: add it. Existing repo: ask first |
 | [`.github/workflows/lint.yml`](.github/workflows/lint.yml) | Reusable lint area (actionlint, zizmor, Renovate validator); call it SHA-pinned from `ci.yml` |
 | [`snippets/codeql.yml`](snippets/codeql.yml) | CodeQL for public repos with code; opt-in (ask first), non-gating (see [`stack/ci.md`](stack/ci.md#security)) |
 | [`templates/SECURITY.template.md`](templates/SECURITY.template.md) | `SECURITY.md` for public repos; enable private vulnerability reporting |

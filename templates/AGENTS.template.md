@@ -18,7 +18,7 @@ New slow step → cache it (main saves, PRs restore, key on the lockfile), skip 
 
 ## Stack
 
-Follows https://github.com/BlackDark/agent-presets/blob/main/stack/core.md.
+Presets: https://github.com/BlackDark/agent-presets (aligned <YYYY-MM-DD>; read `stack/core.md` or the relevant preset when choosing a new library/pattern or when asked to align with presets — bump the date after aligning; do not fetch during routine edits).
 Deviations: <choice: reason>.
 Own code instead of a library: <none | X instead of lib: reason>.
 Size budget: <none | limit: reason (headroom)>.
