@@ -1,14 +1,10 @@
 <!--
 Template from BlackDark/agent-presets. For the agent filling it in:
 - Fill <…> from the repo; drop sections that don't apply; delete every comment.
-- Rules:
-  - H1 + bold line say what it is in the words people search for; name platforms and what it replaces.
-  - Shortest working install command near the top.
-  - Why before what: the problem in 2 sentences, then 3–4 benefits (user outcomes, not internals; numbers where real).
-  - Screenshot under the badges, current, with descriptive alt text.
-  - FAQ headings are questions people type into a search engine.
-  - Short: the README sells and gets people started; details go to docs.
-  - Repo settings match: description = bold line, website = docs, 5–15 topics.
+- Read first: https://github.com/BlackDark/agent-presets/blob/main/stack/docs.md (README shape, docs/ layout, screenshots).
+- H1 + bold line say what it is in the words people search for; name platforms and what it replaces.
+- Numbers in benefits where real.
+- Repo settings match: description = bold line, website = docs, 5–15 topics.
 -->
 <div align="center">
 
@@ -22,7 +18,11 @@ Template from BlackDark/agent-presets. For the agent filling it in:
 [![License](https://img.shields.io/github/license/BlackDark/<repo>)](LICENSE)
 <!-- At most one more row: distribution (pulls, installs) or stack (one or two). -->
 
-<img src="docs/screenshot.png" alt="<What the screenshot shows, with keywords>" width="900">
+[Docs](<url>) · [Install](docs/install.md) · [FAQ](docs/faq.md) · [Changelog](CHANGELOG.md)
+<!-- Only links whose target exists. -->
+
+<!-- Apps with a UI or TUI: dark, WebP, ≤ 150 KB. Mobile-first UI: add the mobile shot beside it. -->
+<img src="docs/assets/hero.webp" alt="<What the screenshot shows, with keywords>" width="900">
 
 </div>
 
@@ -33,6 +33,7 @@ Template from BlackDark/agent-presets. For the agent filling it in:
 - **<Benefit>**: <what it means for the user>.
 - **<Benefit>**: <…>.
 - **<Benefit>**: <…>.
+<!-- At most 4 benefits, ~20 words each. -->
 
 ## Install
 
@@ -40,34 +41,22 @@ Template from BlackDark/agent-presets. For the agent filling it in:
 <shortest complete command: compose file, Quadlet, store link, binary download>
 ```
 
-<What happens next, e.g. "Open http://localhost:8080.">. More options: [docs](<url>).
+<What happens next, e.g. "Open http://localhost:8080.">. More options: [docs/install.md](docs/install.md).
 
 ## Features
 
-<!-- 3–6 groups by user task; bold the key term of each bullet. -->
+<!-- At most 4 groups by user task, at most 4 one-line bullets each; bold the key term. -->
 
 ### <Group>
 
 - **<Feature>**: <one line>.
 
-## FAQ
+All features: [docs/features.md](docs/features.md).
 
-### <Question people search for?>
+## More
 
-<Answer first ("Yes." / "No, …"), then one or two sentences and a link.>
-
-## Development
-
-Requires [mise](https://mise.jdx.dev). Repo conventions and CI presets: [agent-presets](https://github.com/BlackDark/agent-presets).
-
-```bash
-git clone https://github.com/BlackDark/<repo> && cd <repo>
-mise install && <install deps>
-<start dev server>
-mise run check
-```
-
-Issues and PRs are welcome; run `mise run check` first.
+- [FAQ](docs/faq.md)<!-- headings are questions people search for; answer first -->
+- [Contributing](CONTRIBUTING.md): dev setup and `mise run check`. Issues and PRs are welcome.
 
 ---
 
