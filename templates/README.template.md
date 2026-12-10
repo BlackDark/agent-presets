@@ -1,6 +1,6 @@
 <!--
 Template from BlackDark/agent-presets. For the agent filling it in:
-- Fill <…> from the repo; drop sections that don't apply; delete every comment.
+- Fill <…> from the repo; drop sections that don't apply and links whose target doesn't exist; delete every comment.
 - Read first: https://github.com/BlackDark/agent-presets/blob/main/stack/docs.md (README shape, docs/ layout, screenshots).
 - H1 + bold line say what it is in the words people search for; name platforms and what it replaces.
 - Numbers in benefits where real.

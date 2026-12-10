@@ -33,7 +33,7 @@ Same PR, only what the change touches:
 - tests for the changed behaviour (<unit, E2E>)
 - docs in `<docs/>` that describe it
 - README when a user-visible feature changes
-- screenshots when a view shown in the README changes visibly: `mise run screenshots`, within the size budget (https://github.com/BlackDark/agent-presets/blob/main/stack/docs.md#screenshots)
+- screenshots when a view shown in the README or `docs/` changes visibly: `mise run screenshots`, within the size budget (https://github.com/BlackDark/agent-presets/blob/main/stack/docs.md#screenshots)
 
 ## Code style
 
