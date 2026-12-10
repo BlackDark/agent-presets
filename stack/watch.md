@@ -23,7 +23,8 @@ New projects (general and embedded UI) use Solid only when every box is checked.
 | Solid libraries | `npm view <pkg> peerDependencies` for `@tanstack/solid-{query,form,table,router}`, `@solidjs/testing-library` | `latest` peers `solid-js@^2` |
 | Drizzle 1.0 | `npm view drizzle-orm dist-tags` | `latest` is 1.x (upgrade on a branch; migration layout changes) |
 | tauri-specta | `cargo search tauri-specta` | non-RC 2.x |
-| Zensical | release notes | parity with Material for MkDocs (maintenance ends 2027-05-05) |
+| Zensical | release notes | parity with Material for MkDocs (maintenance ends 2027-05-05), or 1.0 |
+| Docs site threshold ([docs.md](docs.md#level)) | review with the user | 2027-01-10 |
 | Oxfmt | `npm view oxfmt dist-tags` | stable 1.x |
 | Vite+ | VoidZero release notes | proven as one toolchain for Vite, Vitest, Oxlint, Oxfmt |
 | Biome type-aware | release notes | `noFloatingPromises` leaves nursery |
