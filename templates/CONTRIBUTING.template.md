@@ -20,4 +20,4 @@ mise run check
 
 - `mise run check` green before you push.
 - Conventional Commits; one topic per PR.
-- UI change visible in the README: `mise run screenshots` in the same PR.
+- UI change visible in the README or `docs/`: `mise run screenshots` in the same PR.

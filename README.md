@@ -16,7 +16,7 @@ Agents need the same preferences in every repo, and re-pasting them costs time a
 
 - **One link**: the agent reads only the stack, template or snippet its task needs.
 - **One verify command**: every repo answers to `mise run check`, for humans, agents and CI alike.
-- **Pinned and repo-local**: tools come from `mise.toml`, never global installs; Renovate bumps them.
+- **Pinned and repo-local**: tools come from `mise.toml`, `rust-toolchain.toml` and `devDependencies`, never global installs; Renovate bumps them.
 - **Defaults, not dogma**: deviations are fine when the reason is written into the project's `AGENTS.md`.
 
 ## Use it
