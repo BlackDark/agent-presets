@@ -12,11 +12,12 @@ Point the agent here instead of re-explaining preferences in every repo.
 
 ## Why
 
-Agents need the same preferences in every repo, and re-pasting them costs time and tokens. Files that agents read are written terse; this README is the human entry point.
+Agents need the same preferences in every repo, and re-pasting them costs time and tokens. Files here are written terse for agents; this README is the entry point for humans.
 
-- **One link**: the agent reads the stack, template or snippet it needs, nothing else.
-- **Cheap context**: agents load only the stack branch their task needs.
-- **Pinned defaults**: one verify command and pinned tools across repos.
+- **One link**: the agent reads only the stack, template or snippet its task needs.
+- **One verify command**: every repo answers to `mise run check`, for humans, agents and CI alike.
+- **Pinned and repo-local**: tools come from `mise.toml`, never global installs; Renovate bumps them.
+- **Defaults, not dogma**: deviations are fine when the reason is written into the project's `AGENTS.md`.
 
 ## Use it
 
@@ -38,40 +39,28 @@ Copy snippets/ci.yml from BlackDark/agent-presets and adapt it to this repo.
 
 ## What's inside
 
-| Path | For |
-|---|---|
-| [`stack/core.md`](stack/core.md) | Default stack, tool installation rules (mise, rustup), verify command. Links the branches below |
-| [`stack/ci.md`](stack/ci.md) | GitHub repo settings, rulesets, CI path filters, actionlint install, merge queues, security |
-| [`stack/contracts.md`](stack/contracts.md) | Shared types between Go/Rust and TypeScript, OpenAPI |
-| [`stack/embedded-ui.md`](stack/embedded-ui.md) | UIs served by a device (ESP32, OpenWrt): strict-or-relaxed question, framework order |
-| [`stack/size-budget.md`](stack/size-budget.md) | Opt-in size budgets and a bundle report (treemap + Markdown per chunk) |
-| [`stack/svelte.md`](stack/svelte.md) | Svelte projects: the stack mapped to Svelte |
-| [`stack/desktop.md`](stack/desktop.md) | Tauri desktop apps |
-| [`stack/browser-extension.md`](stack/browser-extension.md) | Browser extensions (MV3) |
-| [`stack/vscode-extension.md`](stack/vscode-extension.md) | VS Code extensions |
-| [`stack/watch.md`](stack/watch.md) | Gates, watch list, alignment of older projects |
-| [`templates/AGENTS.template.md`](templates/AGENTS.template.md) | `AGENTS.md` for a repo (with `CLAUDE.md` → `@AGENTS.md`) |
-| [`templates/README.template.md`](templates/README.template.md) | README that says what it is, installs in one command, and gets found |
-| [`templates/CONTRIBUTING.template.md`](templates/CONTRIBUTING.template.md) | `CONTRIBUTING.md`: dev setup moved out of the README |
-| [`templates/code-review.prompt.md`](templates/code-review.prompt.md) | Prompt for a thorough, scenario-backed code review |
-| [`snippets/ci.yml`](snippets/ci.yml) | The CI for every repo: draft PRs skip, outdated runs cancel, PRs run only the areas they touch (`mise run check`, workflow and Renovate lint), caches saved on main and restored on PRs, one `check` gate for rulesets |
-| [`snippets/release-please.yml`](snippets/release-please.yml), [`release-please-config.json`](snippets/release-please-config.json), [`release-please-manifest.json`](snippets/release-please-manifest.json) | Conventional Commits → release PR → tag + GitHub release; calls `release.yml` with the tag |
-| [`snippets/docker-release.yml`](snippets/docker-release.yml) | Tag → multi-arch image on GHCR (native arm64) + GitHub release |
-| [`templates/renovate.template.json5`](templates/renovate.template.json5) | `.github/renovate.json5` for every repo: extends `renovate-base`; adds Node group, majors by hand |
-| [`templates/FUNDING.yml`](templates/FUNDING.yml) | `.github/FUNDING.yml`: Ko-fi and GitHub Sponsors (enable Sponsorships in repo settings). New repo: add it. Existing repo: ask first |
-| [`.github/workflows/lint.yml`](.github/workflows/lint.yml) | Reusable lint area (actionlint, zizmor, Renovate validator); call it SHA-pinned from `ci.yml` |
-| [`snippets/codeql.yml`](snippets/codeql.yml) | CodeQL for public repos with code; opt-in (ask first), non-gating (see [`stack/ci.md`](stack/ci.md#security)) |
-| [`templates/SECURITY.template.md`](templates/SECURITY.template.md) | `SECURITY.md` for public repos; enable private vulnerability reporting |
-| [`snippets/mise.toml`](snippets/mise.toml), [`rust-toolchain.toml`](snippets/rust-toolchain.toml) | Pinned tools |
-| [`docs/agents/`](docs/agents/) | This repo's agent-skills config: issue tracker, triage labels, domain docs |
-| [`skills/write-for-agents`](skills/write-for-agents/SKILL.md) | How to write AGENTS.md, skills and prompts that stay small and predictable |
+Details live in each file, not here.
 
-## Principles
+**[`stack/`](stack/)**: tech choices. Start at [`core.md`](stack/core.md), which links the rest:
+[`ci`](stack/ci.md) · [`docs`](stack/docs.md) · [`contracts`](stack/contracts.md) · [`embedded-ui`](stack/embedded-ui.md) · [`size-budget`](stack/size-budget.md) · [`svelte`](stack/svelte.md) · [`desktop`](stack/desktop.md) · [`browser-extension`](stack/browser-extension.md) · [`vscode-extension`](stack/vscode-extension.md) · [`watch`](stack/watch.md)
 
-- **One verify command**: every repo answers to `mise run check`, for humans, agents and CI alike.
-- **Pinned and repo-local**: tools come from `mise.toml`/`rust-toolchain.toml`, never global installs; Renovate bumps them.
-- **Defaults, not dogma**: deviations are fine when the reason is written into the project's `AGENTS.md`.
-- **Cheap context**: agents load only the stack branch their task needs.
+**[`templates/`](templates/)**: files to create in a repo.
+- [`AGENTS.template.md`](templates/AGENTS.template.md): agent instructions, with `CLAUDE.md` → `@AGENTS.md`
+- [`README.template.md`](templates/README.template.md), [`CONTRIBUTING.template.md`](templates/CONTRIBUTING.template.md): human docs
+- [`SECURITY.template.md`](templates/SECURITY.template.md): security policy for public repos
+- [`renovate.template.json5`](templates/renovate.template.json5): dependency updates
+- [`FUNDING.yml`](templates/FUNDING.yml): Ko-fi and GitHub Sponsors
+- [`code-review.prompt.md`](templates/code-review.prompt.md): prompt for a scenario-backed code review
+
+**[`snippets/`](snippets/)**: files to copy and adapt.
+- [`ci.yml`](snippets/ci.yml): the CI for every repo, one `check` gate
+- [`release-please.yml`](snippets/release-please.yml) + [config](snippets/release-please-config.json) + [manifest](snippets/release-please-manifest.json): Conventional Commits → releases
+- [`docker-release.yml`](snippets/docker-release.yml): multi-arch image on GHCR
+- [`codeql.yml`](snippets/codeql.yml): opt-in CodeQL for public repos
+- [`mise.toml`](snippets/mise.toml), [`rust-toolchain.toml`](snippets/rust-toolchain.toml): pinned tools
+- [`lint.yml`](.github/workflows/lint.yml): reusable lint workflow, called from `ci.yml`
+
+**[`skills/`](skills/)**: [`write-for-agents`](skills/write-for-agents/SKILL.md): how to write agent text that stays small and predictable.
 
 ---
 
