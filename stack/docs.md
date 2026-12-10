@@ -1,6 +1,6 @@
 # Tech stack: docs, README, screenshots
 
-Read when writing or restructuring a README, `docs/`, a docs site, or screenshots. README skeleton: [templates/README.template.md](../templates/README.template.md).
+Read when writing or restructuring a README, `docs/`, a docs site, or screenshots. Skeletons: [README](../templates/README.template.md), [CONTRIBUTING](../templates/CONTRIBUTING.template.md).
 
 ## Level
 
