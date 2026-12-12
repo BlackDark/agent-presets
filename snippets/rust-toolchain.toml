@@ -1,4 +1,4 @@
-# From BlackDark/agent-presets. Pin a concrete stable release; Renovate bumps it (custom manager in templates/renovate.template.json5).
+# From BlackDark/agent-presets. Pin a concrete stable release; Renovate bumps it (via github>blackdark/renovate-base//rust.json5).
 [toolchain]
 channel = "<x.y.z>"
 components = ["rustfmt", "clippy"]
