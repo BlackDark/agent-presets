@@ -2,7 +2,7 @@
 
 Defaults for new projects and new parts. Take the first choice. Anything else (a listed alternative included): propose it to the user with the reason before building on it, then record it in the project's `AGENTS.md`. Existing code stays on its stack unless the user asks to migrate.
 
-Reviewed 2026-12-10. **(watch)** = likely to change, see [watch.md](watch.md).
+Reviewed 2026-12-12. **(watch)** = likely to change, see [watch.md](watch.md).
 
 Branches, read only when the task touches them:
 - Types shared between Go/Rust and TS, OpenAPI, Tauri bindings → [contracts.md](contracts.md)
@@ -59,7 +59,7 @@ Starters: [snippets/mise.toml](../snippets/mise.toml), [snippets/rust-toolchain.
 
 - Language: **TypeScript** by default. **Rust** for performance, low latency, system/binary work. **Go** for small static binaries on devices.
 - TS runtime: **Bun** (`bun build --compile` for one binary). Node when Bun breaks (test native modules early).
-- TS HTTP: TanStack Start server routes; **Hono** for a standalone API.
+- TS HTTP: TanStack Start server routes; **Hono 5** for a standalone API (ESM-only; runtime adapters in `@hono/*` such as `@hono/bun`, native `Bun.serve` on Bun; `@hono/cli` for agent route checks without starting a dev server; `hono/handler` `defineHandler` **(watch)**).
 - Rust: **axum** on **tokio**, `tracing`, `serde`, `reqwest`, `thiserror` (libs), `anyhow` (bins).
 - Go: stdlib `net/http` router; a framework only for a reason.
 - Validation: **Zod 4**. Recorded size budget ([size-budget.md](size-budget.md)), any framework → **Zod Mini** (`zod/mini`): same checks and types, functional API (`z.optional(s)`, `.check(z.minLength(1))` instead of methods), no default locale (load `z.config(z.locales.en())` or messages read `Invalid input`). Budget under ~30 KB, or no Zod anywhere in the project → **Valibot**. Form schema min+gzip (2026-10): Zod 26 KB, Zod Mini 6 KB, Valibot 1.5 KB.

@@ -31,6 +31,7 @@ New projects (general and embedded UI) use Solid only when every box is checked.
 | uPlot | `npm view uplot time` | no release since 2025-03-14 hits 2 years (2027-03), or breaks on a new React/Vite major |
 | class-variance-authority | `npm view class-variance-authority dist-tags` | 1.0 stable, or shadcn stops generating it |
 | TypeScript 7.1 | `npm view typescript dist-tags` | 7.1 with programmatic API |
+| Hono `defineHandler` | Hono release notes (`hono/handler`) | leaves experimental (Standard Schema validation, can replace `@hono/zod-validator`) |
 
 ## Alignment
 
@@ -44,7 +45,7 @@ Apply only while touching that part anyway:
 - npm → pnpm (VS Code extensions may stay).
 - Plain TS/esbuild extension → React + Vite + `@crxjs/vite-plugin`.
 - VS Code extension built by `tsc` only → Vite bundle.
-- Auth.js/NextAuth → Better Auth. Zod 3 → 4.
+- Auth.js/NextAuth → Better Auth. Zod 3 → 4. Hono 4 → 5 ([migration guide](https://github.com/honojs/hono/blob/main/docs/MIGRATION.md): move `hono/*` runtime adapters to `@hono/*`, except `hono/cloudflare-pages` which is removed in favour of Cloudflare Workers with static assets; v4 security fixes end 2027-04).
 - Material for MkDocs → Zensical before 2027-05-05.
 - `.nvmrc`, `.tool-versions`, Volta, manual installs → `mise.toml`; Rust stays on rustup.
 - `ci.yml` without draft skip/concurrency, or a separate `lint.yml` with its own gate → [snippets/ci.yml](../snippets/ci.yml) (one workflow, one `check` gate).
