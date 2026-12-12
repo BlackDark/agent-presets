@@ -6,6 +6,7 @@
 Point the agent here instead of re-explaining preferences in every repo.
 
 [![CI](https://github.com/BlackDark/agent-presets/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackDark/agent-presets/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/BlackDark/agent-presets)](https://github.com/BlackDark/agent-presets/releases/latest)
 [![License](https://img.shields.io/github/license/BlackDark/agent-presets)](LICENSE)
 
 </div>
