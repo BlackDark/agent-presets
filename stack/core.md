@@ -2,7 +2,7 @@
 
 Defaults for new projects and new parts. Take the first choice. Anything else (a listed alternative included): propose it to the user with the reason before building on it, then record it in the project's `AGENTS.md`. Existing code stays on its stack unless the user asks to migrate.
 
-Reviewed 2026-12-12. **(watch)** = likely to change, see [watch.md](watch.md).
+Reviewed 2026-12-18. **(watch)** = likely to change, see [watch.md](watch.md).
 
 Branches, read only when the task touches them:
 - Types shared between Go/Rust and TS, OpenAPI, Tauri bindings → [contracts.md](contracts.md)
@@ -23,8 +23,8 @@ Branches, read only when the task touches them:
   - Rust: `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test`
   - Go: `files=$(gofmt -l .) && test -z "$files" && go vet ./... && go test ./...` (a bare `$(gofmt -l .)` hides gofmt errors)
 - Green `mise run check` before every commit.
-- Library first: generic problems (server state, polling, retries, routing, forms, tables, dates, parsing, persistence, rate limiting, crypto) use the stack's library, else an established one. Stack libraries: use without asking. Others: propose name, size, last release; state why in the commit message.
-- Own code where a library exists: ask the user first, naming the library and why it does not fit; record `own <X> instead of <lib>: reason` in the project's `AGENTS.md`. Domain logic and thin glue (<~50 lines) need no ask.
+- Reuse first: existing repo code and components → stack libraries and their registries (no ask) → an established library (propose name, size, last release; state why in the commit message) → own code where a library exists (ask first, naming the library and why it does not fit; record `own <X> instead of <lib>: reason` in the project's `AGENTS.md`). Applies to generic problems (UI controls, server state, polling, retries, routing, forms, tables, dates, parsing, persistence, rate limiting, crypto).
+- No ask: domain logic, composing existing base components, and thin glue (<~50 lines) that replaces no library or registry component.
 - Generated files (API clients, bindings, compiled i18n): regenerate, never hand-edit; CI fails on diff.
 - Validate every boundary at runtime (requests, config, files, env, generated API responses): Zod. Same-repo generated client: see [contracts.md](contracts.md).
 - Every repo has `.github/renovate.json5` from [templates/renovate.template.json5](../templates/renovate.template.json5).
@@ -48,7 +48,7 @@ Starters: [snippets/mise.toml](../snippets/mise.toml), [snippets/rust-toolchain.
 - Full-stack/SSR: **TanStack Start**; server functions instead of a separate API when the app owns its backend. Pin the minor.
 - Routing **TanStack Router** (file-based). Static SPA on a host without history fallback (device, file share): `createHashHistory()`. Server state **TanStack Query**. Tables/lists **TanStack Table** + **TanStack Virtual**.
 - Forms: controlled inputs; **TanStack Form** once a form grows; Zod schemas.
-- Components: **shadcn/ui** copied into the repo, Tailwind + `class-variance-authority`. Add and use the registry component that covers the UI. A custom component in its place: a comment on that file names the official component and why it does not fit. Primitives: **Base UI** for new projects (`shadcn init -b base`); Radix projects stay Radix. One primitive lib per repo, see `components.json` (Radix `asChild` vs Base UI `render`).
+- Components: **shadcn/ui** copied into the repo, Tailwind + `class-variance-authority`. Check existing repo components, then the official registry and registries listed in `components.json` (and the primitive lib) — add the registry component and compose/extend those bases (new visual variant → a variant on the base component's variant function (`cva`; shadcn-svelte: `tv`), not per-use class overrides). Registry components and the deps they install count as stack libraries, except where this file names another choice (charts → Charts). Replacing a registry component with own code follows Reuse first (above); also name the official component and why it does not fit in a comment on that file. Primitives: **Base UI** for new projects (`shadcn init -b base`); Radix projects stay Radix. One primitive lib per repo, see `components.json` (Radix `asChild` vs Base UI `render`).
 - CSS: **Tailwind CSS 4**, CSS-first config, tokens as CSS variables, light + dark.
 - Icons: **lucide-react**.
 - Charts: **uPlot** for time series via one wrapper reading theme CSS variables **(watch)**; own SVG for sparklines/small charts; pie/bar/scatter: own SVG or Apache ECharts (record why).

@@ -37,17 +37,18 @@ Same PR, only what the change touches:
 
 ## Code style
 
+- Reuse first: existing repo code and components → installed deps <and the `shadcn/ui` / `shadcn-svelte` registry> → stdlib/platform → propose an established library → own code (record under Stack). Compose existing base components for consistent styling and accessibility. Domain logic and thin glue (not replacing a library or registry component) need no proposal.
 - Data in, data out: pure functions, side effects (I/O, time, randomness) at the edges and passed in.
 - Expected failures are values (`Result`/error unions in TS, `Result` in Rust, `error` in Go); throw/panic for bugs only.
 - Composition over inheritance: no class hierarchies. Rust traits, Go methods, framework-required classes are fine.
 - Small units: split a file past ~400 lines, a function past ~60.
-- Names explain what, comments explain why.
+- Comments only for constraints the code can't show (workaround, external limit, invariant) or machine-read directives (lint ignores, `# renovate:`, conventional doc comments); never restate what the code does.
 - Refactors keep behaviour and land in their own commit.
 
 ## Stewardship
 
-You own the codebase's health, not only the task: leave every touched area cleaner than you found it.
-- Small fixes beside the change (dead code, stale comment or doc, missing test, unclear name): fix them in their own commit in the same PR.
+You own the codebase's health, not only the task: leave every touched area (functions, blocks, and docs your change edits) cleaner than you found it.
+- Small fixes in the touched area (dead code, stale comment or doc, missing test, unclear name): fix them in their own commit in the same PR.
 - Whatever your change makes obsolete (code, flags, config, docs, deps) goes in the same PR.
 - Larger problems you notice: report them to the user with `file:line` and a proposal; the PR stays on topic.
 
