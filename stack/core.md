@@ -24,7 +24,7 @@ Branches, read only when the task touches them:
   - Go: `files=$(gofmt -l .) && test -z "$files" && go vet ./... && go test ./...` (a bare `$(gofmt -l .)` hides gofmt errors)
 - Green `mise run check` before every commit.
 - Reuse first: existing repo code and components → stack libraries and their registries (no ask) → an established library (propose name, size, last release; state why in the commit message) → own code where a library exists (ask first, naming the library and why it does not fit; record `own <X> instead of <lib>: reason` in the project's `AGENTS.md`). Applies to generic problems (UI controls, server state, polling, retries, routing, forms, tables, dates, parsing, persistence, rate limiting, crypto).
-- No ask: domain logic, composing existing base components, and thin glue (<~50 lines) that replaces no library or registry component.
+- No ask (when replacing no library or registry component): domain logic, composing existing base components, and thin glue (<~50 lines).
 - Generated files (API clients, bindings, compiled i18n): regenerate, never hand-edit; CI fails on diff.
 - Validate every boundary at runtime (requests, config, files, env, generated API responses): Zod. Same-repo generated client: see [contracts.md](contracts.md).
 - Every repo has `.github/renovate.json5` from [templates/renovate.template.json5](../templates/renovate.template.json5).

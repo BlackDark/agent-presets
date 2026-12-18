@@ -37,7 +37,7 @@ Same PR, only what the change touches:
 
 ## Code style
 
-- Reuse first: existing repo code and components → installed deps <and the `shadcn/ui` / `shadcn-svelte` registry> → stdlib/platform → propose an established library → own code (record under Stack). Compose existing base components for consistent styling and accessibility. Domain logic and thin glue (not replacing a library or registry component) need no proposal.
+- Reuse first: existing repo code and components → installed deps <and registries configured in `components.json` (`shadcn/ui` | `shadcn-svelte`)> → stdlib/platform → propose an established library → own code (record under Stack). Compose existing base components for consistent styling and accessibility. Domain logic and thin glue (not replacing a library or registry component) need no proposal.
 - Data in, data out: pure functions, side effects (I/O, time, randomness) at the edges and passed in.
 - Expected failures are values (`Result`/error unions in TS, `Result` in Rust, `error` in Go); throw/panic for bugs only.
 - Composition over inheritance: no class hierarchies. Rust traits, Go methods, framework-required classes are fine.
