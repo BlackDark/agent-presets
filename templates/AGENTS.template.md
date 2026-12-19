@@ -55,7 +55,8 @@ You own the codebase's health, not only the task: leave every touched area (func
 ## Git
 
 - Conventional Commits. One topic per PR.
-- Merge: rebase when the commits are logically separate, squash otherwise.
+- Merge: rebase when multiple commits are logically separate and clean (rebase onto base before merging), squash otherwise.
+- GitHub PRs with CodeRabbit: wait until CodeRabbit finishes before merging. Let CodeRabbit resolve every review thread itself (fix valid comments or reply to clarify; it still responds while rate-limited). Once all its threads are resolved and CodeRabbit is rate-limited, you may dismiss its review and merge.
 - PR already merged → branch anew from `origin/main`, open a new PR.
 - <Force-push: `--force-with-lease` on own branches only / never.>
 
