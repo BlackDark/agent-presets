@@ -33,6 +33,7 @@ Same PR, only what the change touches:
 - tests for the changed behaviour (<unit, E2E>)
 - docs in `<docs/>` that describe it
 - README when a user-visible feature changes
+- PR screenshots when UI changes visibly: attach before/after images (`gh pr create --attach <file>`, max 6 pairs)
 - screenshots when a view shown in the README or `docs/` changes visibly: `mise run screenshots`, within the size budget (https://github.com/BlackDark/agent-presets/blob/main/stack/docs.md#screenshots)
 
 ## Code style
