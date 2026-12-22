@@ -1,6 +1,7 @@
 <!--
 Before adding: private vulnerability reporting must be enabled (stack/ci.md), or the link below is dead.
-No releases: say fixes land on the default branch and only its latest state is supported. Delete this comment.
+No releases: say fixes land on the default branch, the advisory is published after the fix, and only the
+latest state of that branch is supported. Delete this comment.
 -->
 # Security policy
 
