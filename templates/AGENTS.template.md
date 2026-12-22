@@ -56,6 +56,7 @@ You own the codebase's health, not only the task: leave every touched area (func
 ## Git
 
 - Conventional Commits. One topic per PR.
+- Commit type = what users notice, not files touched (`feat` new ability, `fix` improvement, else `refactor`/`docs`/`chore`/…): it decides releases and the changelog. Users: <who, and what reaches them>. `refactor` releases: <no | yes, under Maintenance>. Rules: https://github.com/BlackDark/agent-presets/blob/main/stack/ci.md#release-types
 - Merge: rebase when multiple commits are logically separate and clean (rebase onto base before merging), squash otherwise.
 - GitHub PRs with CodeRabbit: wait until CodeRabbit finishes before merging. Let CodeRabbit resolve every review thread itself (fix valid comments or reply to clarify; it still responds while rate-limited). Once all its threads are resolved and CodeRabbit is rate-limited, you may dismiss its review and merge.
 - PR already merged → branch anew from `origin/main`, open a new PR.

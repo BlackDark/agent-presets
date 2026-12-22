@@ -114,6 +114,20 @@ EOF
 - Release jobs: test outputs on push, tag and dispatch; PR-only runs never exercise them.
 - Draft-to-ready gates: require checks from after the ready transition; a queued suite without runs is no evidence. A no-check fallback delay counts from the later of ready transition and newest suite.
 
+## Release types
+
+- release-please `changelog-sections`: a visible type triggers a release and is listed; `"hidden": true` does neither. "Release but hide" does not exist per type. Breaking changes always release and show.
+- Bump: breaking → major, `feat` → minor, any other visible type → patch.
+- Pick the type by what the repo's users notice, not by the files touched:
+  - `feat`: they can do something new, UI included. `fix`: something wrong, confusing or ugly got better (restyled button). `perf`: noticeably faster.
+  - Nothing noticeable → `refactor`, `docs`, `test`, `build`, `ci`, `chore`.
+- Setup: ask the user, then record the answers in the repo's `AGENTS.md` under Git:
+  - Who are the users and what reaches them? App: UI and behaviour. Library: public API. Docs or presets repo: the text itself, so content is `feat`/`fix` and `docs` is only text about the repo.
+  - Should `refactor` release? No (default): hidden. Yes: visible as the last visible section, named `Maintenance`, so it stays below what users care about. renovate-base types normal npm and Cargo runtime updates `refactor`, so this also decides whether those release; Go and Python ones are `fix` and always do.
+  - Publishes an image? Renovate alerts miss OS packages in base images. To release on base image updates, set `semanticCommitType: "fix"` for the runtime base image in `.github/renovate.json5`.
+- Security updates are `fix(deps): … [SECURITY]` through renovate-base and always release. A repo that does not extend it sets `vulnerabilityAlerts.semanticCommitType: "fix"` before hiding `refactor`.
+- One-off release of hidden commits: commit footer `Release-As: x.y.z`.
+
 ## Security
 
 Public repos only; private ones lack the Security tab without Advanced Security.
