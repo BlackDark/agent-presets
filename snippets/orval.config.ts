@@ -15,6 +15,7 @@ export default defineConfig({
       override: {
         mutator: { path: "src/lib/http.ts", name: "http" },
         // Both are needed: with a mutator, runtimeValidation alone validates nothing, without a warning.
+        // Not validated even so: responses that are a plain string, number, boolean or an array of them.
         includeSchemaInArguments: true,
         fetch: { runtimeValidation: true, includeHttpResponseReturnType: false },
         // Keys ["getItem", id]: invalidate every getItem with ["getItem"]. The default is one URL string.

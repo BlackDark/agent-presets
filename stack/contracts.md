@@ -8,7 +8,7 @@
 - TS on both sides: shared Zod schema package, no codegen.
 
 Rules:
-- Existing Hey API repos stay **(watch)**. Hey API 0.99 and `openapi-typescript` 7 crash on TypeScript 7: run the generator in its own workspace package (`tools/codegen`) with `typescript` 6 (Hey API) or 5 (`openapi-typescript`, peer range `^5.x`); the app uses 7.
+- Existing Hey API repos stay **(watch)**. Hey API 0.99 and `openapi-typescript` 7 crash on TypeScript 7: run the generator in its own workspace package (`tools/codegen`) with `typescript` 6 (Hey API) or 5 (`openapi-typescript`, peer range `^5.x`); the app can then use 7.
 - One source of truth per type; the other side is generated.
 - Generated output is committed or built in CI, with a "regenerate, fail on diff" step.
 - Generated types don't validate at runtime: parse responses with Zod. Exception: client and server in one repo, generated from the same spec, with the fail-on-diff step, shipped as one unit (one binary or image serves both), and the server rejects requests from another build (client sends its build version, server answers 409, the UI reloads), so an open tab never parses a newer server's responses; record it in `AGENTS.md`. Otherwise keep parsing.
