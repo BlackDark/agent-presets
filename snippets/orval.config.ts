@@ -11,6 +11,7 @@ export default defineConfig({
       client: "react-query", // "svelte-query"; "fetch" without TanStack Query
       httpClient: "fetch",
       clean: true, // empties the output directory: keep hand-written files out of it
+      urlEncodeParameters: true, // off by default: an id with "/" or "?" would change the path
       override: {
         mutator: { path: "src/lib/http.ts", name: "http" },
         // Both are needed: with a mutator, runtimeValidation alone validates nothing, without a warning.
