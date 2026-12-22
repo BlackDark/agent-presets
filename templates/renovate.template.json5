@@ -4,6 +4,7 @@
 // this repo adds; delete rules for ecosystems it doesn't use.
 // Repo settings & ruleset (see stack/ci.md): enable "Allow auto-merge" and require `check` on main,
 // otherwise platform automerge lands PRs before CI ran.
+// Auto-merge allowed but `check` not required: set `platformAutomerge: false` (the default is true).
 // renovate-base rebases only on conflicts (saves CI). If the ruleset also requires up-to-date
 // branches, add rebaseWhen: "behind-base-branch" below, or automerge stalls on PRs that fell behind.
 {
