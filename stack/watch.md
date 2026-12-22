@@ -29,8 +29,8 @@ New projects (general and embedded UI) use Solid only when every box is checked.
 | Biome type-aware | release notes | `noFloatingPromises` leaves nursery |
 | uPlot | `npm view uplot time` | no release since 2025-03-14 hits 2 years (2027-03), or breaks on a new React/Vite major |
 | class-variance-authority | `npm view class-variance-authority dist-tags` | 1.0 stable, or shadcn stops generating it |
-| Hey API on TypeScript 7 | [hey-api#4235](https://github.com/hey-api/hey-api/issues/4235), [#4507](https://github.com/hey-api/hey-api/issues/4507); `npm view @hey-api/openapi-ts time` | a release after 0.99.0 (2026-09-30) runs on 7.1; none yet → propose Orval (8.55 ran on 7.1.2, 2026-12-22) |
-| openapi-typescript on TypeScript 7 | [PR #2867](https://github.com/openapi-ts/openapi-typescript/pull/2867) | released; the project is in maintenance mode, so propose a replacement when a repo needs 7 |
+| Hey API (existing repos) | [hey-api#4235](https://github.com/hey-api/hey-api/issues/4235), [#4507](https://github.com/hey-api/hey-api/issues/4507); `npm view @hey-api/openapi-ts time` | a release after 0.99.0 (2026-09-30) runs on TypeScript 7.1 → drop the separate codegen package; none by 2027-06 → propose migrating to Orval |
+| openapi-typescript (existing repos) | [PR #2867](https://github.com/openapi-ts/openapi-typescript/pull/2867) | released; the project is in maintenance mode, so propose Orval when touching the client |
 | svelte-check on TypeScript 7.1 | [release notes](https://github.com/sveltejs/language-tools/releases) | no longer marked experimental |
 | Hono `defineHandler` | Hono release notes (`hono/handler`) | leaves experimental (Standard Schema validation, can replace `@hono/zod-validator`) |
 

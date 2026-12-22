@@ -58,6 +58,7 @@ Details live in each file, not here.
 - [`release-please.yml`](snippets/release-please.yml) + [config](snippets/release-please-config.json) + [manifest](snippets/release-please-manifest.json): Conventional Commits → releases
 - [`docker-release.yml`](snippets/docker-release.yml): multi-arch image on GHCR
 - [`codeql.yml`](snippets/codeql.yml): opt-in CodeQL for public repos
+- [`orval.config.ts`](snippets/orval.config.ts) + [`orval-http.ts`](snippets/orval-http.ts): validated TypeScript client from OpenAPI
 - [`mise.toml`](snippets/mise.toml), [`rust-toolchain.toml`](snippets/rust-toolchain.toml): pinned tools
 - [`lint.yml`](.github/workflows/lint.yml): reusable lint workflow, called from `ci.yml`
 
