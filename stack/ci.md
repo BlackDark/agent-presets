@@ -126,6 +126,7 @@ EOF
   - Should `refactor` release? No (default): hidden. Yes: visible as the last visible section, named `Maintenance`, so it stays below what users care about. renovate-base types normal npm and Cargo runtime updates `refactor`, so this also decides whether those release; Go and Python ones are `fix` and always do.
   - Publishes an image? Renovate alerts miss OS packages in base images. To release on base image updates, set `semanticCommitType: "fix"` for the runtime base image in `.github/renovate.json5`.
 - Security updates are `fix(deps): … [SECURITY]` through renovate-base and always release. A repo that does not extend it sets `vulnerabilityAlerts.semanticCommitType: "fix"` before hiding `refactor`.
+- Reverts: rewrite the subject to `revert: <original subject>`. release-please cannot parse the default `Revert "…"` of `git revert` and GitHub's Revert button, so it neither releases nor lists it.
 - One-off release of hidden commits: commit footer `Release-As: x.y.z`.
 
 ## Security
