@@ -6,6 +6,9 @@
 #   string input `tag`. Call ci.yml `with: ref: ${{ inputs.tag }}` and check out `inputs.tag` in every
 #   job that reads the tree. The caller ref is main, so a checkout without `ref` would test main and
 #   publish the tag. The GitHub release already exists; do not `gh release create`.
+#   metadata-action also sees main: add `,value=${{ inputs.tag }}` to both `type=semver` lines and delete the
+#   `type=raw,value=edge` line, otherwise the release is pushed as `edge` only. Delete the `version` job
+#   (release-please writes the version file), its name in `needs` and its condition in `build`.
 # - amd64 and arm64 build on native runners (no QEMU); a merge job joins them into one manifest.
 # - Build cache lives in the registry (buildcache-<arch> tags): an Actions cache from tag v1.2.3 is unreadable on v1.2.4.
 name: Release
