@@ -24,6 +24,8 @@
 #   repo budget and are invisible to other branches; saves from a release run are a cache-poisoning path.
 #   Keys hash the lockfile, so a dep bump starts fresh and restore-keys fall back to the last main cache.
 #   New slow step (> ~30 s download or build)? Cache it the same way, or explain in AGENTS.md why not.
+# - A job that deploys from main: group main runs too (`group: ci-${{ github.ref }}`). The `run_id` group
+#   below lets an older run finish last and deploy over a newer one.
 # - Merge queue: add `merge_group:` to `on:`.
 name: CI
 
