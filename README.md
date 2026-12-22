@@ -43,7 +43,7 @@ Copy snippets/ci.yml from BlackDark/agent-presets and adapt it to this repo.
 Details live in each file, not here.
 
 **[`stack/`](stack/)**: tech choices. Start at [`core.md`](stack/core.md), which links the rest:
-[`ci`](stack/ci.md) · [`docs`](stack/docs.md) · [`contracts`](stack/contracts.md) · [`embedded-ui`](stack/embedded-ui.md) · [`size-budget`](stack/size-budget.md) · [`svelte`](stack/svelte.md) · [`auth`](stack/auth.md) · [`desktop`](stack/desktop.md) · [`browser-extension`](stack/browser-extension.md) · [`vscode-extension`](stack/vscode-extension.md) · [`watch`](stack/watch.md)
+[`ci`](stack/ci.md) · [`docs`](stack/docs.md) · [`contracts`](stack/contracts.md) · [`embedded-ui`](stack/embedded-ui.md) · [`embedded-rust`](stack/embedded-rust.md) · [`size-budget`](stack/size-budget.md) · [`svelte`](stack/svelte.md) · [`auth`](stack/auth.md) · [`desktop`](stack/desktop.md) · [`browser-extension`](stack/browser-extension.md) · [`vscode-extension`](stack/vscode-extension.md) · [`watch`](stack/watch.md)
 
 **[`templates/`](templates/)**: files to create in a repo.
 - [`AGENTS.template.md`](templates/AGENTS.template.md): agent instructions, with `CLAUDE.md` → `@AGENTS.md`

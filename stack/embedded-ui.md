@@ -27,5 +27,6 @@ Choosing anything but the first: propose to the user with the reason, record it 
 - Flash file systems with name limits (ESP32 SPIFFS: `CONFIG_SPIFFS_OBJ_NAME_LEN`, default 32 bytes including the NUL; LittleFS: `LFS_NAME_MAX`, default 255): flat file names, plain Vite with `build.assetsDir: ''`. Every built name, `.gz` included, fits the limit: shorten `build.rolldownOptions.output.{entry,chunk,asset}FileNames` and check the file list in `mise run check`.
 - The API lives in the firmware (C/C++, Go, Rust); define it once ([contracts.md](contracts.md)). Business rules stay on the device; UI concerns (caching, polling, forms, tables) use the frontend libraries.
 - Login on a LAN IP: no passkeys, even over HTTPS: the RP ID must be a domain. See [auth.md](auth.md).
+- UI embedded in the firmware image: the image size guard ([embedded-rust.md](embedded-rust.md)) can replace the flash budget; record that in `AGENTS.md`.
 - Charts: chart rule in [core.md](core.md).
 - Dev: Vite dev server proxies `/api` to the device or to a mock.
