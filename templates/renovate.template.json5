@@ -12,8 +12,10 @@
     "github>blackdark/renovate-base//default.json5", // path after // is required for .json5
     // Go repos: also extend the go.mod/mise/golang-image grouping.
     // "github>blackdark/renovate-base//go.json5",
-    // Rust repos: also extend the rust-toolchain.toml channel bump and Cargo handling.
+    // Rust repos: also extend the Cargo rules (rust-toolchain.toml needs no preset).
     // "github>blackdark/renovate-base//rust.json5",
+    // Python repos (pyproject.toml): also extend the runtime, dev and linter grouping.
+    // "github>blackdark/renovate-base//python.json5",
     ":pinVersions", // exact versions in package.json; libraries: remove, ranges belong there
   ],
 
