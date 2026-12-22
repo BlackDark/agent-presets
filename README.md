@@ -43,7 +43,7 @@ Copy snippets/ci.yml from BlackDark/agent-presets and adapt it to this repo.
 Details live in each file, not here.
 
 **[`stack/`](stack/)**: tech choices. Start at [`core.md`](stack/core.md), which links the rest:
-[`ci`](stack/ci.md) · [`docs`](stack/docs.md) · [`contracts`](stack/contracts.md) · [`embedded-ui`](stack/embedded-ui.md) · [`embedded-rust`](stack/embedded-rust.md) · [`size-budget`](stack/size-budget.md) · [`svelte`](stack/svelte.md) · [`auth`](stack/auth.md) · [`desktop`](stack/desktop.md) · [`browser-extension`](stack/browser-extension.md) · [`vscode-extension`](stack/vscode-extension.md) · [`watch`](stack/watch.md)
+[`ci`](stack/ci.md) · [`docs`](stack/docs.md) · [`contracts`](stack/contracts.md) · [`orval`](stack/orval.md) · [`embedded-ui`](stack/embedded-ui.md) · [`embedded-rust`](stack/embedded-rust.md) · [`size-budget`](stack/size-budget.md) · [`svelte`](stack/svelte.md) · [`auth`](stack/auth.md) · [`desktop`](stack/desktop.md) · [`browser-extension`](stack/browser-extension.md) · [`vscode-extension`](stack/vscode-extension.md) · [`watch`](stack/watch.md)
 
 **[`templates/`](templates/)**: files to create in a repo.
 - [`AGENTS.template.md`](templates/AGENTS.template.md): agent instructions, with `CLAUDE.md` → `@AGENTS.md`
@@ -58,6 +58,7 @@ Details live in each file, not here.
 - [`release-please.yml`](snippets/release-please.yml) + [config](snippets/release-please-config.json) + [manifest](snippets/release-please-manifest.json): Conventional Commits → releases
 - [`docker-release.yml`](snippets/docker-release.yml): multi-arch image on GHCR
 - [`codeql.yml`](snippets/codeql.yml): opt-in CodeQL for public repos
+- [`orval.config.ts`](snippets/orval.config.ts) + [`orval-http.ts`](snippets/orval-http.ts): validated TypeScript client from OpenAPI
 - [`mise.toml`](snippets/mise.toml), [`rust-toolchain.toml`](snippets/rust-toolchain.toml): pinned tools
 - [`lint.yml`](.github/workflows/lint.yml): reusable lint workflow, called from `ci.yml`
 
