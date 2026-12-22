@@ -25,10 +25,25 @@ Arguments are positional: path parameters, body, query. Mutations take path para
 const item = useQuery(getGetItemQueryOptions(id));
 const save = useMutation({
   ...getUpdateItemMutationOptions(),
-  onSuccess: () => qc.invalidateQueries({ queryKey: ["getItem"] }), // every id; one: getGetItemQueryKey(id)
+  onSuccess: () => invalidate("getItem"), // every id; one: getGetItemQueryKey(id)
 });
 save.mutate({ id, data: { name } });
 ```
+
+A misspelled key matches nothing, without an error. Typed helper, accepts only operations with a query:
+
+```ts
+type Api = typeof import("./api/gen/api");
+type QueryId = { [K in keyof Api]: `get${Capitalize<K>}QueryKey` extends keyof Api ? K : never }[keyof Api];
+
+export const invalidate = (...ids: QueryId[]) =>
+  Promise.all(ids.map((id) => queryClient.invalidateQueries({ queryKey: [id] })));
+```
+
+## Validation gaps
+
+- A plain string, number, boolean or list of them gets no schema. Pass one: `getGetTagsQueryOptions({ request: { schema: z.array(z.string()) } })`. To find them: `http<` calls without `schema:` in the generated file.
+- `int64` is validated as a safe integer: values beyond ±2^53 are rejected. Send larger ones as strings.
 
 ## CSRF, expired session
 
@@ -73,4 +88,4 @@ for (let next = await reader.read(); !next.done; next = await reader.read()) {
 
 - `[{ _id: "getItem" }]` query keys → `["getItem"]`. Old keys still type-check but match nothing: refreshes stop silently.
 - Code built on `{ data, error, response }` keeps it: `mutator: { …, inferred: true }` and a wrapper that returns that shape.
-- Function names keep the spec's casing (`getLEDs`, not `getLeds`); fixed-length arrays become `T[]`.
+- Function and type names keep the spec's casing (`getLEDs`, not `getLeds`); fixed-length arrays become `T[]`.
