@@ -13,6 +13,12 @@
 
   packageRules: [
     {
+      // Consumers pin lint.yml to a release. `chore` cuts none, so its tool versions would never reach them.
+      description: "lint.yml bumps release: fix(deps) instead of chore(deps)",
+      matchFileNames: [".github/workflows/lint.yml"],
+      semanticCommitType: "fix",
+    },
+    {
       description: "Majors: one PR each, merged by hand",
       groupName: null,
       matchUpdateTypes: ["major"],
