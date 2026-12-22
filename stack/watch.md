@@ -4,11 +4,11 @@ Report findings to the user; the stack changes only on their decision.
 
 ## Solid gate
 
-New projects (general and embedded UI) use Solid only when every box is checked. Existing Solid 1.x code stays. Checked 2026-11-27.
+New projects (general and embedded UI) use Solid only when every box is checked. Existing Solid 1.x code stays. Checked 2026-12-22.
 
 - [x] `solid-js@2` stable (2.0.0, 2026-11-17)
-- [ ] Headless primitives stable on Solid 2: Kobalte 2 is alpha ([kobalte#653](https://github.com/kobaltedev/kobalte/issues/653), branch `solid2`); UI SDK (`@ui-sdk/solid`) is beta
-- [ ] A shadcn-style Solid port on Solid 2: Solid UI v2 targets Solid 2 on UI SDK, marked beta by its README
+- [x] Headless primitives stable on Solid 2: Kobalte 2 (2.0.0, 2026-11-28); UI SDK (`@ui-sdk/solid`) is still beta
+- [ ] A shadcn-style Solid port on Solid 2: Solid UI v2 targets Solid 2 and dropped its beta note, but builds on UI SDK (beta)
 - [ ] `@solidjs/router` 2 stable (2.0.1); icons: `@lucide/solid` peers Solid 2 (`lucide-solid` stays on Solid 1); Solid Testing Library 1.0 is RC (branch `next`)
 - [ ] TanStack Query, Form, Table on Solid 2: Query 6 is RC (branch `solid-query-v6-pre`); Form v2 ([form#2464](https://github.com/TanStack/form/pull/2464)) and Table v10 ([table#6648](https://github.com/TanStack/table/pull/6648)) are open PRs
 - [ ] Full-stack only: TanStack Router/Start 2 (Solid 2) is RC (branch `solid-router-v2-pre`)
@@ -18,8 +18,7 @@ New projects (general and embedded UI) use Solid only when every box is checked.
 
 | Item | Check | Report when |
 |---|---|---|
-| Solid primitives | `npm view @kobalte/core dist-tags`, `npm view @ui-sdk/solid dist-tags` | a non-prerelease `latest` peers `solid-js@^2` |
-| Solid UI | [README](https://github.com/stefan-karger/solid-ui) | v2 drops the beta warning |
+| UI SDK, base of Solid UI v2 | `npm view @ui-sdk/solid dist-tags` | `latest` is not a prerelease |
 | Solid libraries | `npm view <pkg> peerDependencies` for `@tanstack/solid-{query,form,table,router}`, `@solidjs/testing-library` | `latest` peers `solid-js@^2` |
 | Drizzle 1.0 | `npm view drizzle-orm dist-tags` | `latest` is 1.x (upgrade on a branch; migration layout changes) |
 | tauri-specta | `cargo search tauri-specta` | non-RC 2.x |
