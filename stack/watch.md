@@ -49,4 +49,5 @@ Apply only while touching that part anyway:
 - Auth.js/NextAuth → Better Auth. Zod 3 → 4. Hono 4 → 5 ([migration guide](https://github.com/honojs/hono/blob/main/docs/MIGRATION.md): move `hono/*` runtime adapters to `@hono/*`, except `hono/cloudflare-pages` which is removed in favour of Cloudflare Workers with static assets; v4 security fixes end 2027-04).
 - Material for MkDocs → Zensical before 2027-05-05.
 - `.nvmrc`, `.tool-versions`, Volta, manual installs → `mise.toml`; Rust stays on rustup.
+- release-please config with visible `docs`/`refactor`/`deps` or without `revert` → ask, then adjust ([ci.md](ci.md#release-types)).
 - `ci.yml` without draft skip/concurrency, or a separate `lint.yml` with its own gate → [snippets/ci.yml](../snippets/ci.yml) (one workflow, one `check` gate).

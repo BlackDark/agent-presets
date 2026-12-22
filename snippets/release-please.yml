@@ -5,6 +5,8 @@
 # released; release-please will not release that version again.
 # - Conventional Commits drive the version, CHANGELOG.md and the version file. Merging the release
 #   PR tags vX.Y.Z and opens the GitHub release.
+# - Config `changelog-sections`: a visible type triggers a release and is listed, a hidden one does
+#   neither. Decide `refactor` with the user, see stack/ci.md#release-types.
 # - A tag or push made with GITHUB_TOKEN starts no workflows. `publish` calls release.yml with the
 #   tag. release.yml is workflow_call and workflow_dispatch with a required string input `tag`:
 #   pass that tag to ci.yml as `ref`, check out `inputs.tag` in every job that reads the tree, attach
