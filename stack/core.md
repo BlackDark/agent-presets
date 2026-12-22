@@ -9,6 +9,7 @@ Branches, read only when the task touches them:
 - UI served by a device (firmware, router image) → [embedded-ui.md](embedded-ui.md)
 - Size budget wanted or recorded, bundle size questions → [size-budget.md](size-budget.md)
 - Svelte project (chosen or existing) → [svelte.md](svelte.md)
+- Login, passkeys, passwords → [auth.md](auth.md)
 - Desktop app (Tauri) → [desktop.md](desktop.md)
 - Browser extension → [browser-extension.md](browser-extension.md)
 - VS Code extension → [vscode-extension.md](vscode-extension.md)
@@ -65,7 +66,7 @@ Starters: [snippets/mise.toml](../snippets/mise.toml), [snippets/rust-toolchain.
 - Validation: **Zod 4**. Recorded size budget ([size-budget.md](size-budget.md)), any framework → **Zod Mini** (`zod/mini`): same checks and types, functional API (`z.optional(s)`, `.check(z.minLength(1))` instead of methods), no default locale (load `z.config(z.locales.en())` or messages read `Invalid input`). Budget under ~30 KB, or no Zod anywhere in the project → **Valibot**. Form schema min+gzip (2026-10): Zod 26 KB, Zod Mini 6 KB, Valibot 1.5 KB.
 - DB: **SQLite** for one server, **PostgreSQL** when shared.
 - SQL: **Drizzle** (pin 0.45 while 1.0 is RC **(watch)**), **sqlx** for Rust. Migrations checked in and embedded in the binary.
-- Auth: single admin → own login (argon2id, session cookie, CSRF) + **SimpleWebAuthn** passkeys. Multi-user → **Better Auth**, kept current.
+- Auth: delegated SSO if there is one; multi-user → **Better Auth**; single admin → own login + passkeys. Details: [auth.md](auth.md).
 
 ## Tooling
 
