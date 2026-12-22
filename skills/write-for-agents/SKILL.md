@@ -1,6 +1,6 @@
 ---
 name: write-for-agents
-description: Rules for text that agents read: AGENTS.md, CLAUDE.md, skills, prompts, docs linked from them. Use when creating, editing or reviewing such a file.
+description: "Rules for text that agents read: AGENTS.md, CLAUDE.md, skills, prompts, docs linked from them. Use when creating, editing or reviewing such a file."
 ---
 
 # Write for agents
@@ -32,6 +32,7 @@ Agent text is loaded into a context window and acted on. Optimise for predictabl
 ## Skills
 
 - Frontmatter `name` + `description`. The description is the trigger: lead with the subject, list each distinct case once, no synonyms.
+- Quote a `description` that contains `: `; unquoted it is invalid YAML.
 - A skill only the user starts: set `disable-model-invocation: true` and a one-line human description; it then costs no context.
 - Body over ~150 lines → split branches into sibling files the body points to.
 
