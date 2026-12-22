@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/BlackDark/agent-presets/compare/v1.1.0...v1.2.0) (2026-12-22)
+
+
+### Features
+
+* **stack:** decide per repo which commit types release ([b54237f](https://github.com/BlackDark/agent-presets/commit/b54237fa4b3649372cff54a1d92c6542a7df1d8a))
+* **stack:** generate OpenAPI clients with Orval ([#71](https://github.com/BlackDark/agent-presets/issues/71)) ([1fb682e](https://github.com/BlackDark/agent-presets/commit/1fb682ec36297e3039a15168c3df3e07f1a901a5))
+
+
+### Bug Fixes
+
+* **stack:** name the subject reverts need to release ([6ea1876](https://github.com/BlackDark/agent-presets/commit/6ea18765f1fcf8f50a2b236f8bb6f705a80b290b))
+
 ## [1.1.0](https://github.com/BlackDark/agent-presets/compare/v1.0.0...v1.1.0) (2026-12-22)
 
 
