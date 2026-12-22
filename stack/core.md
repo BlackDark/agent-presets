@@ -7,6 +7,7 @@ Reviewed 2026-12-22. **(watch)** = likely to change, see [watch.md](watch.md).
 Branches, read only when the task touches them:
 - Types shared between Go/Rust and TS, OpenAPI, Tauri bindings → [contracts.md](contracts.md)
 - UI served by a device (firmware, router image) → [embedded-ui.md](embedded-ui.md)
+- Rust firmware for ESP32 → [embedded-rust.md](embedded-rust.md)
 - Size budget wanted or recorded, bundle size questions → [size-budget.md](size-budget.md)
 - Svelte project (chosen or existing) → [svelte.md](svelte.md)
 - Login, passkeys, passwords → [auth.md](auth.md)
