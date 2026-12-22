@@ -35,6 +35,8 @@ Branch ruleset (`Settings → Rules → Rulesets`) targeting `~DEFAULT_BRANCH`, 
 - `required_linear_history`: require linear history.
 - `pull_request`: `required_approving_review_count: 0` (raise for team repos), `allowed_merge_methods: ["rebase", "squash"]`.
 - `required_status_checks`: single check `check` from GitHub Actions (`integration_id: 15368`), `strict_required_status_checks_policy: false` (saves CI and matches `renovate-base` rebasing only on conflicts; if enabled, add `rebaseWhen: "behind-base-branch"` in `.github/renovate.json5`).
+- Bypass: repository admins (`RepositoryRole` 5), so the owner can override a failing or missing check. Workflows pushing with `GITHUB_TOKEN` cannot bypass.
+- A tool that merges with merge commits (e.g. a merger app with the `merge` method) needs `required_linear_history` and `allowed_merge_methods` left out.
 - Private repos on personal GitHub Free lack rulesets (requires Pro/Team/Enterprise).
 
 ```sh
@@ -44,6 +46,7 @@ gh api -X POST repos/<owner>/<repo>/rulesets --input - <<'EOF'
   "target": "branch",
   "enforcement": "active",
   "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "bypass_actors": [{ "actor_type": "RepositoryRole", "actor_id": 5, "bypass_mode": "always" }],
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },
