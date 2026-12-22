@@ -14,6 +14,7 @@ Reference material agents read by URL: stack defaults, repo templates, CI snippe
 - Stack change: edit the one `stack/*.md` that owns it, bump "Reviewed <date>" in `stack/core.md`, mention the reason in the commit.
 - New or renamed file: update the map in `README.md` and any pointer to it.
 - Snippets and the Renovate template stay valid: the `CI` workflow is green.
+- Commit type: this repo's users are the agents and repos that consume it. Changes to `stack/`, `templates/`, `snippets/`, `skills/` or the reusable `lint.yml` are `feat`/`fix`; `docs` is for text about this repo (`README.md`, `AGENTS.md`, `docs/`).
 - Conventional Commits. Merge: rebase when multiple commits are logically separate and clean (rebase onto base before merging), squash otherwise.
 - GitHub PRs with CodeRabbit: wait until CodeRabbit finishes before merging. Let CodeRabbit resolve every review thread itself (fix valid comments or reply to clarify; it still responds while rate-limited). Once all its threads are resolved and CodeRabbit is rate-limited, you may dismiss its review and merge.
 
