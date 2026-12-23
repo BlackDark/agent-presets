@@ -2,7 +2,7 @@
 
 Defaults for new projects and new parts. Take the first choice. Anything else (a listed alternative included): propose it to the user with the reason before building on it, then record it in the project's `AGENTS.md`. Existing code stays on its stack unless the user asks to migrate.
 
-Reviewed 2026-12-22. **(watch)** = likely to change, see [watch.md](watch.md).
+Reviewed 2026-12-23. **(watch)** = likely to change, see [watch.md](watch.md).
 
 Branches, read only when the task touches them:
 - Types shared between Go/Rust and TS, OpenAPI, Tauri bindings → [contracts.md](contracts.md)
@@ -52,7 +52,7 @@ Starters: [snippets/mise.toml](../snippets/mise.toml), [snippets/rust-toolchain.
 - Forms: controlled inputs; **TanStack Form** once a form grows; Zod schemas.
 - Components: **shadcn/ui** copied into the repo, Tailwind + `class-variance-authority`. Check existing repo components, then the official registry and registries listed in `components.json` (and the primitive lib) — add the registry component and compose/extend those bases (new visual variant → a variant on the base component's variant function (`cva`; shadcn-svelte: `tv`), not per-use class overrides). Registry components and the deps they install count as stack libraries, except where this file names another choice (charts → Charts). Replacing a registry component with own code follows Reuse first (above); also name the official component and why it does not fit in a comment on that file. Primitives: **Base UI** for new projects (`shadcn init -b base`); Radix projects stay Radix. One primitive lib per repo, see `components.json` (Radix `asChild` vs Base UI `render`).
 - CSS: **Tailwind CSS 4**, CSS-first config, tokens as CSS variables, light + dark.
-- Icons: **lucide-react**.
+- Icons: **lucide-react**; looks heavy or cramped → adjust size and `strokeWidth` first. Alternative: **Phosphor** (`@phosphor-icons/react`) when the design needs fill/duotone weights: propose first; ~5× the icon bundle size (every icon ships all six weights), set `aria-hidden` on decorative icons yourself (Lucide does). Icon without visible text → accessible label. One icon library per repo.
 - Charts: **uPlot** for time series via one wrapper reading theme CSS variables **(watch)**; own SVG for sparklines/small charts; pie/bar/scatter: own SVG or Apache ECharts (record why).
 - i18n: **Paraglide JS**, `messages/{locale}.json`, compiled in `postinstall` before lint/typecheck/tests.
 - PWA only when used on phone/tablet.
