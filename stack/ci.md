@@ -128,6 +128,7 @@ EOF
 - Security updates are `fix(deps): … [SECURITY]` through renovate-base and always release. A repo that does not extend it sets `vulnerabilityAlerts.semanticCommitType: "fix"` before hiding `refactor`.
 - Reverts: rewrite the subject to `revert: <original subject>`. release-please cannot parse the default `Revert "…"` of `git revert` and GitHub's Revert button, so it neither releases nor lists it.
 - One-off release of hidden commits: commit footer `Release-As: x.y.z`.
+- Contributor credit: `"include-commit-authors": true` adds the commit author to each entry. `Co-authored-by` is not listed, so when reworking an outside PR keep the contributor's commit (cherry-pick, fixes on top) and rebase-merge; a squash credits only the author of the PR it merges.
 
 ## Security
 

@@ -50,4 +50,5 @@ Apply only while touching that part anyway:
 - Material for MkDocs → Zensical before 2027-05-05.
 - `.nvmrc`, `.tool-versions`, Volta, manual installs → `mise.toml`; Rust stays on rustup.
 - release-please config with visible `docs`/`refactor`/`deps` or without `revert` → ask, then adjust ([ci.md](ci.md#release-types)).
+- release-please config without `include-commit-authors` → add it, needs release-please-action v5.0.3 or later, older ones ignore it ([ci.md](ci.md#release-types)).
 - `ci.yml` without draft skip/concurrency, or a separate `lint.yml` with its own gate → [snippets/ci.yml](../snippets/ci.yml) (one workflow, one `check` gate).
