@@ -47,6 +47,7 @@ Details live in each file, not here.
 
 **[`templates/`](templates/)**: files to create in a repo.
 - [`AGENTS.template.md`](templates/AGENTS.template.md): agent instructions, with `CLAUDE.md` → `@AGENTS.md`
+- [`DESIGN.template.md`](templates/DESIGN.template.md): UI design contract for repos with a frontend
 - [`README.template.md`](templates/README.template.md), [`CONTRIBUTING.template.md`](templates/CONTRIBUTING.template.md): human docs
 - [`SECURITY.template.md`](templates/SECURITY.template.md): security policy for public repos
 - [`renovate.template.json5`](templates/renovate.template.json5): dependency updates
