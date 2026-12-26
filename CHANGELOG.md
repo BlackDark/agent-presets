@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.0](https://github.com/BlackDark/agent-presets/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+
+### Features
+
+* **snippets:** credit commit authors in the changelog ([@claude](https://github.com/claude)) ([9f593e2](https://github.com/BlackDark/agent-presets/commit/9f593e22b75e47f2d50d5446f6993318427a092a))
+* **stack:** add Phosphor as the icon alternative to Lucide ([#76](https://github.com/BlackDark/agent-presets/issues/76)) (@BlackDark) ([9d9dbb2](https://github.com/BlackDark/agent-presets/commit/9d9dbb24657a2323b84895d5cad4d1be33465ca0))
+
 ## [1.2.0](https://github.com/BlackDark/agent-presets/compare/v1.1.0...v1.2.0) (2026-12-22)
 
 
