@@ -11,8 +11,9 @@
 #   job per area, add its output and a line in `changes`, and its name to the `check` job's `needs`.
 #   Check out `needs.changes.outputs.sha`, not `inputs.ref`.
 # - Slow tests (e2e): own job, listed in the `check` job's `needs`. Run it on the release PR and by hand, not again
-#   when publishing. Before merging the release PR, its branch must contain the head of main, or untested commits ship:
+#   when publishing:
 #   `if: github.event_name == 'workflow_dispatch' && inputs.ref == '' || startsWith(github.head_ref, 'release-please--')`
+#   Before merging the release PR, its branch must contain the head of main, or untested commits ship.
 #   In release.yml, give the job after the CI call `if: ${{ !cancelled() && needs.<ci job>.result == 'success' }}`:
 #   without a status function there, a skipped job upstream can skip it. Add a result check for every other `needs`.
 # - No Renovate config or nothing else to lint: delete the `lint` job, its output and the name in `needs`.
