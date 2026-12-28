@@ -2,10 +2,13 @@
 # Call it from ci.yml (pin the SHA; Renovate bumps it):
 #   lint:
 #     needs: changes
-#     if: needs.changes.outputs.lint == 'true'
+#     if: needs.changes.outputs.workflows == 'true' || needs.changes.outputs.renovate == 'true'
 #     uses: BlackDark/agent-presets/.github/workflows/lint.yml@<sha> # vX
 #     with:
 #       ref: ${{ needs.changes.outputs.sha }}
+#       actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
+#       zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
+#       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 # Tool versions live here; consumers drop actionlint from mise.toml and their own lint jobs.
 name: lint
 
@@ -20,6 +23,14 @@ on:
         description: Paths zizmor audits.
         type: string
         default: .github/workflows
+      actionlint:
+        description: Run actionlint.
+        type: boolean
+        default: true
+      zizmor:
+        description: Audit workflows with zizmor.
+        type: boolean
+        default: true
       renovate:
         description: Validate the repo's Renovate config.
         type: boolean
@@ -36,6 +47,7 @@ env:
 
 jobs:
   actionlint:
+    if: inputs.actionlint
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -53,6 +65,7 @@ jobs:
           "$RUNNER_TEMP/actionlint" -color
 
   zizmor:
+    if: inputs.zizmor
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -2,8 +2,11 @@
 # - One workflow, one required check: `check`. Area jobs can be added, renamed or skipped without touching the ruleset.
 #   Required checks match by NAME across ALL workflows. Do not add a second workflow with its own gate (a fast
 #   `lint.yml` gate once satisfied the ruleset before CI finished); put checks here as another area instead.
-# - Areas: `app` runs `mise run check`; `lint` checks workflows and Renovate config. PRs run only the areas they
-#   touch (docs-only PRs run neither); main, workflow_call and manual runs run every area. Tags arrive via
+# - Areas: `app` runs `mise run check`; `lint` checks workflows and Renovate config, each tool only when the PR
+#   touches its paths (`workflows` → actionlint+zizmor, `renovate` → validator; ci.yml touches both, it pins the
+#   lint SHA). The pin below predates the per-tool lint inputs, so it receives only `renovate` until the pin
+#   bump adds `actionlint`/`zizmor`. PRs run only the areas they touch (docs-only PRs run neither); main and workflow_call runs run
+#   every area; manual runs default to every area and can deselect areas via the dispatch checkboxes. Tags arrive via
 #   release.yml calling this workflow (workflow_call) with `ref` set to that tag, so no tag trigger here:
 #   it would run CI twice. Empty `ref` checks out the caller ref. A non-empty `ref` runs every area,
 #   because the PR diff is then the wrong tree. Later jobs check out the commit `changes` resolved.
@@ -16,8 +19,8 @@
 #   Before merging the release PR, its branch must contain the head of main, or untested commits ship.
 #   In release.yml, give the job after the CI call `if: ${{ !cancelled() && needs.<ci job>.result == 'success' }}`:
 #   without a status function there, a skipped job upstream can skip it. Add a result check for every other `needs`.
-# - No Renovate config or nothing else to lint: delete the `lint` job, its output and the name in `needs`.
-#   Only workflows to lint (no Renovate): pass `renovate: false` to `lint`.
+# - No Renovate config: pass `renovate: false` to `lint` (the `renovate` output then does nothing).
+#   Nothing to lint: delete the `lint` job, both outputs and the name in `needs`.
 # - Path detection uses plain git: a PR checkout with an empty `ref` is the merge commit, so HEAD^1..HEAD is
 #   exactly the PR's diff. No third-party action and no extra permission, so release.yml can still call this
 #   with `contents: read`.
@@ -48,6 +51,19 @@ on:
         type: string
         default: ""
   workflow_dispatch:
+    inputs:
+      app:
+        description: Run mise run check.
+        type: boolean
+        default: true
+      workflows:
+        description: Run actionlint and zizmor.
+        type: boolean
+        default: true
+      renovate:
+        description: Validate the Renovate config.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -63,7 +79,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       app: ${{ steps.areas.outputs.app }}
-      lint: ${{ steps.areas.outputs.lint }}
+      workflows: ${{ steps.areas.outputs.workflows }}
+      renovate: ${{ steps.areas.outputs.renovate }}
       sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,28 +93,40 @@ jobs:
       - id: areas
         env:
           CHECKOUT_REF: ${{ inputs.ref }}
+          INPUT_APP: ${{ inputs.app }}
+          INPUT_WORKFLOWS: ${{ inputs.workflows }}
+          INPUT_RENOVATE: ${{ inputs.renovate }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            { echo "app=${INPUT_APP:-true}"; echo "workflows=${INPUT_WORKFLOWS:-true}"; echo "renovate=${INPUT_RENOVATE:-true}"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$GITHUB_EVENT_NAME" != pull_request ] || [ -n "$CHECKOUT_REF" ]; then
-            { echo "app=true"; echo "lint=true"; } >> "$GITHUB_OUTPUT"
+            { echo "app=true"; echo "workflows=true"; echo "renovate=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # NUL-delimited: any filename is classified whole
           git diff --no-renames --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/changed-paths"
           app=false
-          lint=false
+          workflows=false
+          renovate=false
           while IFS= read -r -d '' path; do
             case "$path" in
               .github/workflows/*) app=true ;; # ci.yml and workflows it calls
             esac
             case "$path" in
-              docs/*|.github/*|renovate.json|renovate.json5|LICENSE|*.md) ;;
+              docs/*|.github/*|renovate.json|renovate.json5|renovate.jsonc|.renovaterc|.renovaterc.json|.renovaterc.json5|.renovaterc.jsonc|zizmor.yml|zizmor.yaml|LICENSE|*.md) ;;
               *) app=true ;;
             esac
             case "$path" in
-              .github/*|renovate.json|renovate.json5) lint=true ;;
+              .github/workflows/*|.github/actions/*|.github/actionlint.yaml|.github/actionlint.yml|.github/zizmor.yml|.github/zizmor.yaml|zizmor.yml|zizmor.yaml) workflows=true ;; # tool configs are inputs to these tools
+            esac
+            case "$path" in
+              renovate.json|renovate.json5|renovate.jsonc|.renovaterc|.renovaterc.json|.renovaterc.json5|.renovaterc.jsonc|.github/renovate.json|.github/renovate.json5|.github/renovate.jsonc) renovate=true ;;
+              .github/workflows/ci.yml) workflows=true; renovate=true ;; # pins the lint SHA; may toggle its inputs
             esac
           done < "$RUNNER_TEMP/changed-paths"
-          { echo "app=$app"; echo "lint=$lint"; } >> "$GITHUB_OUTPUT"
+          { echo "app=$app"; echo "workflows=$workflows"; echo "renovate=$renovate"; } >> "$GITHUB_OUTPUT"
 
   app:
     needs: changes
@@ -134,10 +163,11 @@ jobs:
 
   lint:
     needs: changes
-    if: needs.changes.outputs.lint == 'true'
+    if: needs.changes.outputs.workflows == 'true' || needs.changes.outputs.renovate == 'true'
     uses: BlackDark/agent-presets/.github/workflows/lint.yml@dacb535a670fe996ce68f2b6f780e9f22e3ad1ca # v1.3.0
     with:
       ref: ${{ needs.changes.outputs.sha }}
+      renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 
   check:
     if: always()
