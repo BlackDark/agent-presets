@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/BlackDark/agent-presets/compare/v1.3.0...v1.4.0) (2026-12-28)
+
+
+### Features
+
+* **ci:** add runs-on input to the lint workflow ([#89](https://github.com/BlackDark/agent-presets/issues/89)) (@BlackDark) ([611bfef](https://github.com/BlackDark/agent-presets/commit/611bfefef690f8718c1ecd45b6236def838868bc))
+* **ci:** run lint tools only on paths they audit ([#86](https://github.com/BlackDark/agent-presets/issues/86)) (@BlackDark) ([e8f5c75](https://github.com/BlackDark/agent-presets/commit/e8f5c75436f3c5f32fb59c9900c9ea122e9b81b5))
+* **snippets:** describe single-runner image builds for Go (@BlackDark) ([c1fca0c](https://github.com/BlackDark/agent-presets/commit/c1fca0c113be292ff8c461f99f9c8205cb35f61a))
+* **snippets:** run slow tests once per release (@BlackDark) ([6991dec](https://github.com/BlackDark/agent-presets/commit/6991dec50b232b60a82d819033f26496315e8bda))
+
+
+### Bug Fixes
+
+* **deps:** update dependency renovate to v45.51.2 ([#84](https://github.com/BlackDark/agent-presets/issues/84)) ([@renovate](https://github.com/renovate)[bot]) ([e3237ae](https://github.com/BlackDark/agent-presets/commit/e3237ae9cfb1bd9a2b1842545890c16830f19747))
+
 ## [1.3.0](https://github.com/BlackDark/agent-presets/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 
