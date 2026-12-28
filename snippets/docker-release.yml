@@ -14,8 +14,10 @@
 #   `FROM --platform=$BUILDPLATFORM golang:<pin> AS build`, `go mod download`, then `ARG TARGETOS TARGETARCH` and
 #   `CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build`; the final stage only copies the binary.
 #   In `build`: drop the matrix and the digest steps, set `platforms: linux/amd64,linux/arm64` and one `buildcache`
-#   tag, replace `outputs` with `push: true` and the metadata-action `tags`; move the metadata-action step there.
-#   `merge` keeps only the GitHub release step (with release-please: delete the job).
+#   tag, move the metadata-action step there with `id: meta`, replace `outputs` with `push: true` and
+#   `tags: ${{ steps.meta.outputs.tags }}`. `merge` keeps only the GitHub release step and `contents: write`
+#   (with release-please: delete the job).
+# - No package.json or Cargo.toml (Go): delete the `version` job and its entries in `needs` and `if` of `build`.
 # - Build cache lives in the registry (buildcache-<arch> tags): an Actions cache from tag v1.2.3 is unreadable on v1.2.4.
 name: Release
 
