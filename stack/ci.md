@@ -86,6 +86,8 @@ EOF
 - `git diff --no-renames -z`: renames count both sides, filenames stay whole.
 - Map every input of an area: config, lockfiles, build scripts, Dockerfiles, `.dockerignore`, the workflow itself.
 - Any `.github/workflows/*` change runs every area: `ci.yml` may call the others.
+- Split lint per tool, not per area: workflow paths run actionlint+zizmor, Renovate config paths run only the validator. The reusable `lint.yml` takes `actionlint`/`zizmor`/`renovate` booleans (default `true`); the caller passes its `changes` outputs. `ci.yml`/`lint.yml` edits run all tools (SHA/version pins live there), non-PR runs run all areas.
+- Updating a copied `snippets/ci.yml`: add the `workflows`/`renovate` outputs and the three inputs to the `lint` job. Pins older than the release adding the inputs reject them, so bump the `lint.yml` pin first.
 - Run `actionlint` without paths (finds `.yml` and `.yaml`); pass snippets outside `.github/workflows` separately.
 
 ## Tool integrity
