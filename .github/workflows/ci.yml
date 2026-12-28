@@ -32,7 +32,7 @@ env:
   # renovate: datasource=github-releases depName=rhysd/actionlint
   ACTIONLINT_VERSION: "1.7.12"
   # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: "45.51.2"
+  RENOVATE_VERSION: "45.57.0"
 
 jobs:
   changes:
@@ -52,7 +52,7 @@ jobs:
         env:
           INPUT_WORKFLOWS: ${{ inputs.workflows }}
           INPUT_RENOVATE: ${{ inputs.renovate }}
-        run: |
+        run: | # zizmor: ignore[adhoc-packages]
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             { echo "workflows=${INPUT_WORKFLOWS:-true}"; echo "renovate=${INPUT_RENOVATE:-true}"; echo "reusable=${INPUT_WORKFLOWS:-true}"; } >> "$GITHUB_OUTPUT"
             exit 0
@@ -91,7 +91,7 @@ jobs:
       - name: actionlint
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
+        run: | # zizmor: ignore[adhoc-packages]
           archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
           gh release download "v${ACTIONLINT_VERSION}" --repo rhysd/actionlint --pattern "$archive"
           gh attestation verify "$archive" --repo rhysd/actionlint
@@ -115,11 +115,15 @@ jobs:
           package-manager-cache: false
       - name: renovate-config-validator
         # Template validated as a repo config, the way target repos load it; then this repo's own
-        run: |
+        run: | # zizmor: ignore[adhoc-packages]
+          dir="$RUNNER_TEMP/renovate-validator"
+          mkdir -p "$dir"
+          printf '{"overrides":{"@aws-sdk/credential-provider-login":"3.973.2","@aws-sdk/middleware-sdk-s3":"3.972.96"}}\n' > "$dir/package.json"
+          npm install --prefix "$dir" "renovate@${RENOVATE_VERSION}"
           mkdir -p "$RUNNER_TEMP/repo/.github"
           cp templates/renovate.template.json5 "$RUNNER_TEMP/repo/.github/renovate.json5"
-          (cd "$RUNNER_TEMP/repo" && npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict)
-          npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict
+          (cd "$RUNNER_TEMP/repo" && "$dir/node_modules/.bin/renovate-config-validator" --strict)
+          "$dir/node_modules/.bin/renovate-config-validator" --strict
 
   zizmor:
     needs: changes

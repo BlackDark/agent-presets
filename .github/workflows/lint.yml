@@ -47,7 +47,7 @@ env:
   # renovate: datasource=github-releases depName=rhysd/actionlint
   ACTIONLINT_VERSION: "1.7.12"
   # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: "45.51.2"
+  RENOVATE_VERSION: "45.57.0"
 
 jobs:
   actionlint:
@@ -61,7 +61,7 @@ jobs:
           persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: |
+        run: | # zizmor: ignore[adhoc-packages]
           os="$(uname -s | tr '[:upper:]' '[:lower:]')"
           case "${os}" in
             linux|darwin) ;;
@@ -106,4 +106,9 @@ jobs:
         with:
           node-version: 26.15.1
           package-manager-cache: false
-      - run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict
+      - run: | # zizmor: ignore[adhoc-packages]
+          dir="$RUNNER_TEMP/renovate-validator"
+          mkdir -p "$dir"
+          printf '{"overrides":{"@aws-sdk/credential-provider-login":"3.973.2","@aws-sdk/middleware-sdk-s3":"3.972.96"}}\n' > "$dir/package.json"
+          npm install --prefix "$dir" "renovate@${RENOVATE_VERSION}"
+          "$dir/node_modules/.bin/renovate-config-validator" --strict
