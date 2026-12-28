@@ -4,8 +4,8 @@
 #   `lint.yml` gate once satisfied the ruleset before CI finished); put checks here as another area instead.
 # - Areas: `app` runs `mise run check`; `lint` checks workflows and Renovate config, each tool only when the PR
 #   touches its paths (`workflows` → actionlint+zizmor, `renovate` → validator; ci.yml touches both, it pins the
-#   lint SHA). PRs run only the areas they touch (docs-only PRs run neither); main, workflow_call and manual
-#   runs run every area. Tags arrive via
+#   lint SHA). PRs run only the areas they touch (docs-only PRs run neither); main and workflow_call runs run
+#   every area; manual runs default to every area and can deselect areas via the dispatch checkboxes. Tags arrive via
 #   release.yml calling this workflow (workflow_call) with `ref` set to that tag, so no tag trigger here:
 #   it would run CI twice. Empty `ref` checks out the caller ref. A non-empty `ref` runs every area,
 #   because the PR diff is then the wrong tree. Later jobs check out the commit `changes` resolved.
@@ -50,6 +50,19 @@ on:
         type: string
         default: ""
   workflow_dispatch:
+    inputs:
+      app:
+        description: Run mise run check.
+        type: boolean
+        default: true
+      workflows:
+        description: Run actionlint and zizmor.
+        type: boolean
+        default: true
+      renovate:
+        description: Validate the Renovate config.
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -79,7 +92,14 @@ jobs:
       - id: areas
         env:
           CHECKOUT_REF: ${{ inputs.ref }}
+          INPUT_APP: ${{ inputs.app }}
+          INPUT_WORKFLOWS: ${{ inputs.workflows }}
+          INPUT_RENOVATE: ${{ inputs.renovate }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            { echo "app=${INPUT_APP:-true}"; echo "workflows=${INPUT_WORKFLOWS:-true}"; echo "renovate=${INPUT_RENOVATE:-true}"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$GITHUB_EVENT_NAME" != pull_request ] || [ -n "$CHECKOUT_REF" ]; then
             { echo "app=true"; echo "workflows=true"; echo "renovate=true"; } >> "$GITHUB_OUTPUT"
             exit 0
