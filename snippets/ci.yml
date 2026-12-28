@@ -4,7 +4,8 @@
 #   `lint.yml` gate once satisfied the ruleset before CI finished); put checks here as another area instead.
 # - Areas: `app` runs `mise run check`; `lint` checks workflows and Renovate config, each tool only when the PR
 #   touches its paths (`workflows` → actionlint+zizmor, `renovate` → validator; ci.yml touches both, it pins the
-#   lint SHA). PRs run only the areas they touch (docs-only PRs run neither); main and workflow_call runs run
+#   lint SHA). The pin below predates the per-tool lint inputs, so it receives only `renovate` until the pin
+#   bump adds `actionlint`/`zizmor`. PRs run only the areas they touch (docs-only PRs run neither); main and workflow_call runs run
 #   every area; manual runs default to every area and can deselect areas via the dispatch checkboxes. Tags arrive via
 #   release.yml calling this workflow (workflow_call) with `ref` set to that tag, so no tag trigger here:
 #   it would run CI twice. Empty `ref` checks out the caller ref. A non-empty `ref` runs every area,
@@ -114,14 +115,14 @@ jobs:
               .github/workflows/*) app=true ;; # ci.yml and workflows it calls
             esac
             case "$path" in
-              docs/*|.github/*|renovate.json|renovate.json5|renovate.jsonc|zizmor.yml|zizmor.yaml|LICENSE|*.md) ;;
+              docs/*|.github/*|renovate.json|renovate.json5|renovate.jsonc|.renovaterc|.renovaterc.json|.renovaterc.json5|.renovaterc.jsonc|zizmor.yml|zizmor.yaml|LICENSE|*.md) ;;
               *) app=true ;;
             esac
             case "$path" in
-              .github/workflows/*|.github/actionlint.yaml|.github/actionlint.yml|.github/zizmor.yml|.github/zizmor.yaml|zizmor.yml|zizmor.yaml) workflows=true ;; # tool configs are inputs to these tools
+              .github/workflows/*|.github/actions/*|.github/actionlint.yaml|.github/actionlint.yml|.github/zizmor.yml|.github/zizmor.yaml|zizmor.yml|zizmor.yaml) workflows=true ;; # tool configs are inputs to these tools
             esac
             case "$path" in
-              renovate.json|renovate.json5|renovate.jsonc|.github/renovate.json|.github/renovate.json5|.github/renovate.jsonc) renovate=true ;;
+              renovate.json|renovate.json5|renovate.jsonc|.renovaterc|.renovaterc.json|.renovaterc.json5|.renovaterc.jsonc|.github/renovate.json|.github/renovate.json5|.github/renovate.jsonc) renovate=true ;;
               .github/workflows/ci.yml) workflows=true; renovate=true ;; # pins the lint SHA; may toggle its inputs
             esac
           done < "$RUNNER_TEMP/changed-paths"
@@ -163,11 +164,9 @@ jobs:
   lint:
     needs: changes
     if: needs.changes.outputs.workflows == 'true' || needs.changes.outputs.renovate == 'true'
-    uses: BlackDark/agent-presets/.github/workflows/lint.yml@d2d1b01873913798885cf16540cd200030b58125
+    uses: BlackDark/agent-presets/.github/workflows/lint.yml@dacb535a670fe996ce68f2b6f780e9f22e3ad1ca # v1.3.0
     with:
       ref: ${{ needs.changes.outputs.sha }}
-      actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
-      zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 
   check:

@@ -67,13 +67,13 @@ jobs:
           reusable=false
           while IFS= read -r -d '' path; do
             case "$path" in
-              .github/workflows/*|snippets/*.yml|.github/actionlint.yaml|.github/actionlint.yml|.github/zizmor.yml|.github/zizmor.yaml|zizmor.yml|zizmor.yaml) workflows=true ;; # tool configs are inputs to these tools
+              .github/workflows/*|.github/actions/*|snippets/*.yml|.github/actionlint.yaml|.github/actionlint.yml|.github/zizmor.yml|.github/zizmor.yaml|zizmor.yml|zizmor.yaml) workflows=true ;; # tool configs are inputs to these tools
             esac
             case "$path" in
-              .github/workflows/*|.github/actionlint.yaml|.github/actionlint.yml|.github/zizmor.yml|.github/zizmor.yaml|zizmor.yml|zizmor.yaml) reusable=true ;;
+              .github/workflows/*|.github/actions/*|.github/actionlint.yaml|.github/actionlint.yml|.github/zizmor.yml|.github/zizmor.yaml|zizmor.yml|zizmor.yaml) reusable=true ;;
             esac
             case "$path" in
-              renovate.json|renovate.json5|renovate.jsonc|.github/renovate.json|.github/renovate.json5|.github/renovate.jsonc|templates/renovate.template.json5) renovate=true ;;
+              renovate.json|renovate.json5|renovate.jsonc|.renovaterc|.renovaterc.json|.renovaterc.json5|.renovaterc.jsonc|.github/renovate.json|.github/renovate.json5|.github/renovate.jsonc|templates/renovate.template.json5) renovate=true ;;
               .github/workflows/ci.yml|.github/workflows/lint.yml) workflows=true; renovate=true; reusable=true ;; # tool version pins live there
             esac
           done < "$RUNNER_TEMP/changed-paths"
