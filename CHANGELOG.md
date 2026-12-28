@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/BlackDark/agent-presets/compare/v1.4.0...v1.4.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ci:** install renovate validator with aws-sdk overrides ([#90](https://github.com/BlackDark/agent-presets/issues/90)) (@BlackDark) ([62cdb90](https://github.com/BlackDark/agent-presets/commit/62cdb9043d0ec3710fd65a327b2731411ca86dbf))
+
 ## [1.4.0](https://github.com/BlackDark/agent-presets/compare/v1.3.0...v1.4.0) (2026-12-28)
 
 
