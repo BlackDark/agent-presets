@@ -10,6 +10,11 @@
 # - One code area (most repos): keep the file as is. Several (frontend + firmware, ansible + pulumi): copy the `app`
 #   job per area, add its output and a line in `changes`, and its name to the `check` job's `needs`.
 #   Check out `needs.changes.outputs.sha`, not `inputs.ref`.
+# - Slow tests (e2e): own job, listed in the `check` job's `needs`. Run it on the release PR and by hand; publishing
+#   gets the same files, so do not repeat it there:
+#   `if: github.event_name == 'workflow_dispatch' && inputs.ref == '' || startsWith(github.head_ref, 'release-please--')`
+#   In release.yml, give the job after the CI call `if: ${{ !cancelled() && needs.<ci job>.result == 'success' }}`:
+#   without a status function there, a skipped job upstream can skip it.
 # - No Renovate config or nothing else to lint: delete the `lint` job, its output and the name in `needs`.
 #   Only workflows to lint (no Renovate): pass `renovate: false` to `lint`.
 # - Path detection uses plain git: a PR checkout with an empty `ref` is the merge commit, so HEAD^1..HEAD is
