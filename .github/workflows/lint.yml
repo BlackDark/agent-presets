@@ -35,6 +35,10 @@ on:
         description: Validate the repo's Renovate config.
         type: boolean
         default: true
+      runs-on:
+        description: Runner for all lint jobs as JSON (string or array, e.g. `["self-hosted","Linux"]`). Workflow inputs cannot be arrays, so the caller passes JSON and `fromJSON` decodes it.
+        type: string
+        default: '"ubuntu-latest"'
 
 permissions:
   contents: read
@@ -48,7 +52,7 @@ env:
 jobs:
   actionlint:
     if: inputs.actionlint
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,7 +62,17 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          case "${os}" in
+            linux|darwin) ;;
+            *) echo "unsupported runner OS: ${os}" >&2; exit 1 ;;
+          esac
+          case "$(uname -m)" in
+            x86_64|amd64) arch=amd64 ;;
+            aarch64|arm64) arch=arm64 ;;
+            *) echo "unsupported runner architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          archive="actionlint_${ACTIONLINT_VERSION}_${os}_${arch}.tar.gz"
           gh release download "v${ACTIONLINT_VERSION}" --repo rhysd/actionlint --pattern "$archive" --dir "$RUNNER_TEMP"
           gh attestation verify "$RUNNER_TEMP/$archive" --repo rhysd/actionlint
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
@@ -66,7 +80,7 @@ jobs:
 
   zizmor:
     if: inputs.zizmor
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,7 +95,7 @@ jobs:
 
   renovate-config:
     if: inputs.renovate
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
