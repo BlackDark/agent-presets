@@ -1,0 +1,25 @@
+# Docs site config (from BlackDark/agent-presets), level 3 only (stack/docs.md). Copy to the repo root with
+# requirements-docs.txt. Replace <...>, delete nav lines for pages that do not exist, add `site/` and `.cache/`
+# to .gitignore, add the CI jobs from snippets/docs-pages.yml.
+# Build: uv run --no-project --with-requirements requirements-docs.txt zensical build --clean
+site_name: <site name>
+site_url: https://<owner>.github.io/<repo>/
+site_description: <one line, shown in search results>
+repo_name: <owner>/<repo>
+repo_url: https://github.com/<owner>/<repo>
+exclude_docs: | # internal notes; everything else in docs/ is published, in nav or not
+  /adr/
+  /backlog/
+  /glossary.md
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - content.code.copy
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Features: features.md
+  - Configuration: configuration.md
+  - FAQ: faq.md
