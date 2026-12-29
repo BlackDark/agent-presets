@@ -1,0 +1,14 @@
+---
+// The Markdown carries its own H1; Starlight's skip link and table of contents still need #_top.
+---
+
+<span id="_top"></span>
+
+<style is:global>
+  .content-panel:has(#_top:only-child) {
+    padding-block: 0;
+  }
+  .content-panel:has(#_top:only-child) + .content-panel {
+    border-top: 0;
+  }
+</style>
