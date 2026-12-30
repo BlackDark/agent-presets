@@ -1,5 +1,5 @@
-# This repo's own CI: snippets/ci.yml with lint areas only (no app code). Markdown and LICENSE run nothing,
-# every other path runs every area; so do push and manual runs. Draft PRs fail `check`.
+# This repo's own CI: snippets/ci.yml with lint areas only (no app code). each job runs when the PR touches
+# what it reads; push and manual runs run all of them. Draft PRs fail `check`.
 name: CI
 
 on:
@@ -29,10 +29,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      actionlint: ${{ steps.areas.outputs.run }}
-      zizmor: ${{ steps.areas.outputs.run }}
-      renovate-config: ${{ steps.areas.outputs.run }}
-      lint-reusable: ${{ steps.areas.outputs.run }}
+      actionlint: ${{ steps.areas.outputs.workflows }}
+      zizmor: ${{ steps.areas.outputs.workflows }}
+      renovate-config: ${{ steps.areas.outputs.renovate }}
+      lint-reusable: ${{ steps.areas.outputs.reusable }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,19 +41,27 @@ jobs:
       - id: areas
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
+            { echo "workflows=true"; echo "renovate=true"; echo "reusable=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          run=false
+          workflows=false
+          renovate=false
+          reusable=false
           # NUL-delimited: any filename is classified whole
           git diff --no-renames --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/changed-paths"
           while IFS= read -r -d '' path; do
-            case "$path" in # first match wins; an unlisted path runs everything
-              *.md | LICENSE) ;; # no tool here reads markdown
-              *) run=true ;;
+            case "$path" in
+              .github/workflows/* | .github/actions/* | .github/actionlint.yaml | .github/actionlint.yml | .github/zizmor.yml | .github/zizmor.yaml | zizmor.yml | zizmor.yaml | snippets/*.yml) workflows=true ;; # tool configs are inputs to these tools
+            esac
+            case "$path" in
+              .github/workflows/* | .github/actions/* | .github/actionlint.yaml | .github/actionlint.yml | .github/zizmor.yml | .github/zizmor.yaml | zizmor.yml | zizmor.yaml) reusable=true ;;
+            esac
+            case "$path" in
+              renovate.json | renovate.json5 | renovate.jsonc | .renovaterc | .renovaterc.json | .renovaterc.json5 | .renovaterc.jsonc | .github/renovate.json | .github/renovate.json5 | .github/renovate.jsonc | templates/renovate.template.json5) renovate=true ;;
+              .github/workflows/ci.yml | .github/workflows/lint.yml) renovate=true ;; # tool version pins live there
             esac
           done < "$RUNNER_TEMP/changed-paths"
-          echo "run=$run" >> "$GITHUB_OUTPUT"
+          { echo "workflows=$workflows"; echo "renovate=$renovate"; echo "reusable=$reusable"; } >> "$GITHUB_OUTPUT"
 
   actionlint:
     needs: changes

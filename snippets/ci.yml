@@ -1,7 +1,8 @@
 # CI for every repo (from BlackDark/agent-presets). Copy to .github/workflows/ci.yml; why: stack/ci.md.
 # - One workflow, one required check: `check`. Never add a second workflow with its own gate.
 # - `changes` outputs `true`/`false` per skippable job, under the job's name; the job's `if` reads only that.
-#   An unlisted path runs everything. New area or slow test: add output, job and the name in `check.needs`.
+#   An unlisted path runs `app`; lint tools run only for the files they read. New area or slow test: add
+#   output, job and the name in `check.needs`.
 #   A job that needs another job must be selected only together with it.
 # - `check` passes a job that succeeded, or was skipped because `changes` said `false`. Never edit its step.
 #   Draft PRs skip `changes`, so they fail. Deploy and publish jobs run after `check`, not in its `needs`.
@@ -36,6 +37,8 @@ jobs:
     outputs:
       app: ${{ steps.areas.outputs.app }}
       lint: ${{ steps.areas.outputs.lint }}
+      workflows: ${{ steps.areas.outputs.workflows }}
+      renovate: ${{ steps.areas.outputs.renovate }}
       sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,23 +57,31 @@ jobs:
           CHECKOUT_REF: ${{ inputs.ref }}
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ] || [ -n "$CHECKOUT_REF" ]; then
-            { echo "app=true"; echo "lint=true"; } >> "$GITHUB_OUTPUT"
+            { echo "app=true"; echo "lint=true"; echo "workflows=true"; echo "renovate=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           app=false
-          lint=false
+          workflows=false
+          renovate=false
           # NUL-delimited: any filename is classified whole
           git diff --no-renames --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/changed-paths"
           while IFS= read -r -d '' path; do
-            case "$path" in # first match wins; an unlisted path runs everything
-              renovate.json | renovate.json5 | renovate.jsonc | .renovaterc | .renovaterc.json | .github/renovate.json | .github/renovate.json5) lint=true ;;
+            case "$path" in # app: first match wins; an unlisted path runs it
+              renovate.json | renovate.json5 | renovate.jsonc | .renovaterc | .renovaterc.json | .renovaterc.json5 | .renovaterc.jsonc | .github/renovate.json | .github/renovate.json5 | .github/renovate.jsonc) ;;
               # docs/*) ;; # only if no test, build or site reads docs/
-              */*) app=true lint=true ;;
+              */*) app=true ;;
               *.md | LICENSE) ;; # root level only
-              *) app=true lint=true ;;
+              *) app=true ;;
+            esac
+            case "$path" in # lint tools read only these
+              .github/workflows/ci.yml) workflows=true renovate=true ;; # pins lint.yml, which pins the validator
+              .github/workflows/* | .github/actions/* | .github/actionlint.yaml | .github/actionlint.yml | .github/zizmor.yml | .github/zizmor.yaml | zizmor.yml | zizmor.yaml) workflows=true ;;
+              renovate.json | renovate.json5 | renovate.jsonc | .renovaterc | .renovaterc.json | .renovaterc.json5 | .renovaterc.jsonc | .github/renovate.json | .github/renovate.json5 | .github/renovate.jsonc) renovate=true ;;
             esac
           done < "$RUNNER_TEMP/changed-paths"
-          { echo "app=$app"; echo "lint=$lint"; } >> "$GITHUB_OUTPUT"
+          lint=false
+          if [ "$workflows" = true ] || [ "$renovate" = true ]; then lint=true; fi
+          { echo "app=$app"; echo "lint=$lint"; echo "workflows=$workflows"; echo "renovate=$renovate"; } >> "$GITHUB_OUTPUT"
 
   app:
     needs: changes
@@ -112,6 +123,9 @@ jobs:
     with:
       ref: ${{ needs.changes.outputs.sha }}
       # The first release after v1.5.0 adds `canonical-gate: true`; add it with that pin bump.
+      actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
+      zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
+      renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 
   check:
     if: always()
