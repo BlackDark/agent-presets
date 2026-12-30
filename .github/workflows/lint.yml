@@ -108,8 +108,8 @@ jobs:
           const root = ".github/workflows";
           const exempt = (process.env.GATE_EXEMPT || "").split(/\s+/);
           const strict = process.env.CANONICAL_GATE === "true";
-          const CANONICAL = `jq -e 'length > 0 and (.changes.outputs // {}) as $want
-            | all(to_entries[]; .value.result == "success"
+          const CANONICAL = `jq -e '(.changes.outputs // {}) as $want
+            | length > 0 and all(to_entries[]; .value.result == "success"
                 or (.value.result == "skipped" and $want[.key] == "false"))' <<< "$NEEDS" > /dev/null || {
             echo "::error::draft PR, a job failed, or a job was skipped that changes did not deselect"
             jq 'map_values(.result)' <<< "$NEEDS"; exit 1; }`;
