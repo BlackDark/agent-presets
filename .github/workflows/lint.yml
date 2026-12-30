@@ -116,7 +116,7 @@ jobs:
           // line by line, so reindenting passes but joining lines does not
           const lines = (text) => String(text).split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
           const bare = (expression) => String(expression).replace(/^\$\{\{(.*)\}\}$/s, "$1").replace(/\s/g, "");
-          const load = (name) => parse(fs.readFileSync(`${root}/${name}`, "utf8"), { merge: true })?.jobs || {};
+          const load = (name) => parse(fs.readFileSync(`${root}/${name}`, "utf8"), { merge: true }) || {};
           const fail = (name, message) => {
             console.log(`::error file=${root}/${name}::${message}`);
             process.exitCode = 1;
@@ -126,10 +126,11 @@ jobs:
               fail(name, `job ${id}: continue-on-error hides a failure from check`);
             if (String(job.uses).startsWith("./")) {
               const called = String(job.uses).split("/").pop();
-              for (const [inner, value] of Object.entries(load(called))) forbidSoftFailure(called, inner, value);
+              for (const [inner, value] of Object.entries(load(called).jobs || {})) forbidSoftFailure(called, inner, value);
             }
           };
-          const compare = (name, id, jobs) => {
+          const compare = (name, id, workflow) => {
+            const jobs = workflow.jobs;
             const gate = jobs[id];
             const step = gate.steps?.[0] || {};
             const extra = [
@@ -140,18 +141,22 @@ jobs:
             if (extra.length) fail(name, `job ${id} must not set: ${extra.join(", ")}`);
             if (Object.keys(step.env || {}).join() !== "NEEDS" || bare(step.env.NEEDS) !== "toJSON(needs)" || lines(step.run) !== lines(CANONICAL))
               fail(name, `the first step of ${id} differs from the gate in agent-presets snippets/ci.yml`);
+            // the step inherits it, and a shell like `bash -c "exit 0" {0}` passes without running the gate
+            const shell = workflow.defaults?.run?.shell;
+            if (shell && shell !== "bash") fail(name, `defaults.run.shell must be bash or unset for ${id}`);
             for (const needed of [gate.needs || []].flat()) forbidSoftFailure(name, needed, jobs[needed] || {});
           };
           let gates = 0;
           for (const file of fs.readdirSync(root).filter((name) => /\.ya?ml$/.test(name))) {
-            const jobs = load(file);
+            const workflow = load(file);
+            const jobs = workflow.jobs || {};
             const needs = (id) => [jobs[id].needs || []].flat();
             for (const gate of Object.keys(jobs).filter((id) => id === "check" || jobs[id].name === "check")) {
               gates += 1;
-              if (strict) compare(file, gate, jobs);
+              if (strict) compare(file, gate, workflow);
             // without always() a failed need skips the gate, and a skipped required check passes
               if (!String(jobs[gate].if).includes("always()")) {
-                fail(`job ${gate} needs \`if: always()\``);
+                fail(file, `job ${gate} needs \`if: always()\``);
                 continue;
               }
               const after = new Set([gate]);
@@ -161,7 +166,7 @@ jobs:
               }
               const gated = new Set([...needs(gate), ...after, ...exempt]);
               const missing = Object.keys(jobs).filter((id) => !gated.has(id));
-              if (missing.length) fail(`jobs missing from ${gate}.needs: ${missing.join(", ")}`);
+              if (missing.length) fail(file, `jobs missing from ${gate}.needs: ${missing.join(", ")}`);
               else console.log(`${file}: every job is gated`);
             }
           }
