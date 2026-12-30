@@ -144,6 +144,7 @@ jobs:
             // the step inherits it, and a shell like `bash -c "exit 0" {0}` passes without running the gate
             const shell = workflow.defaults?.run?.shell;
             if (shell && shell !== "bash") fail(name, `defaults.run.shell must be bash or unset for ${id}`);
+            if (workflow.env?.BASH_ENV !== undefined) fail(name, `workflow env must not set BASH_ENV: it runs before ${id}`);
             for (const needed of [gate.needs || []].flat()) forbidSoftFailure(name, needed, jobs[needed] || {});
           };
           let gates = 0;
