@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/BlackDark/agent-presets/compare/v1.4.1...v1.5.0) (2026-12-30)
+
+
+### Features
+
+* **ci:** make the check gate fail when a selected area did not run ([#92](https://github.com/BlackDark/agent-presets/issues/92)) (@BlackDark) ([be9f0b1](https://github.com/BlackDark/agent-presets/commit/be9f0b11cb9401549e0d657b2eac1cb87b2f082f))
+
 ## [1.4.1](https://github.com/BlackDark/agent-presets/compare/v1.4.0...v1.4.1) (2026-12-28)
 
 
