@@ -11,7 +11,8 @@
 #   it would run CI twice. Empty `ref` checks out the caller ref. A non-empty `ref` runs every area,
 #   because the PR diff is then the wrong tree. Later jobs check out the commit `changes` resolved.
 # - One code area (most repos): keep the file as is. Several (frontend + firmware, ansible + pulumi): copy the `app`
-#   job per area, add its output and a line in `changes`, and its name to the `check` job's `needs`.
+#   job per area, add its output and a line in `changes`, its name to the `check` job's `needs`, and in
+#   the `check` filter its output to the list plus a line requiring `success` when selected.
 #   Check out `needs.changes.outputs.sha`, not `inputs.ref`.
 # - Slow tests (e2e): own job, listed in the `check` job's `needs`. Run it on the release PR and by hand, not again
 #   when publishing:
@@ -19,14 +20,19 @@
 #   Before merging the release PR, its branch must contain the head of main, or untested commits ship.
 #   In release.yml, give the job after the CI call `if: ${{ !cancelled() && needs.<ci job>.result == 'success' }}`:
 #   without a status function there, a skipped job upstream can skip it. Add a result check for every other `needs`.
-# - No Renovate config: pass `renovate: false` to `lint` (the `renovate` output then does nothing).
-#   Nothing to lint: delete the `lint` job, both outputs and the name in `needs`.
+# - No Renovate config: pass `renovate: false` to `lint` and drop `renovate` from the `lint` condition and
+#   from the `check` filter's `lint` line, else a renovate-only PR fails `check`.
+#   Nothing to lint: delete the `lint` job, both outputs (also in `check`) and the name in `needs`.
 # - Path detection uses plain git: a PR checkout with an empty `ref` is the merge commit, so HEAD^1..HEAD is
 #   exactly the PR's diff. No third-party action and no extra permission, so release.yml can still call this
 #   with `contents: read`.
 # - `check` needs `if: always()`: a skipped job reports success, so without it a failed area would leave the gate green.
-#   Cancelled counts as failed, so a manually cancelled run can't be merged either.
-# - Draft PRs skip `changes`; area jobs inherit the skip and `check` passes (drafts can't be merged anyway).
+#   It fails on: a failed or cancelled job, a selected area that did not succeed, an output that is not
+#   `true`/`false`, `changes` not succeeding.
+# - Draft PRs skip `changes`, so `check` fails: a green draft result would satisfy the ruleset between
+#   "ready for review" and the new run.
+# - Every job is listed in `check`'s `needs`, except jobs that run after `check`. `lint.yml` enforces it;
+#   name intentional others in its `gate-exempt` input.
 # - Caches save only when this file is the workflow that push to main started (`github.workflow == 'CI'`).
 #   A called workflow inherits the caller's github context, so a release-please push to main would otherwise
 #   save. PRs and release calls stay restore-only. Saves from PRs crowd the 10 GB
@@ -175,5 +181,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            .changes.result == "success"
+            and (.changes.outputs | [.app, .workflows, .renovate] | all(. == "true" or . == "false"))
+            and all(.[]; .result == "success" or .result == "skipped")
+            and (.changes.outputs.app != "true" or .app.result == "success")
+            and ((.changes.outputs.workflows != "true" and .changes.outputs.renovate != "true") or .lint.result == "success")
+          ' <<< "$NEEDS" > /dev/null || {
+            echo "::error::draft PR, a job failed, or a selected area did not run"
+            echo "$NEEDS"
+            exit 1
+          }

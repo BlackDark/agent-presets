@@ -1,7 +1,7 @@
 # This repo's own CI: snippets/ci.yml with only the `lint` area (no app code), plus linting of the snippets
 # and the Renovate template, each only when the PR touches its paths (`ci.yml`/`lint.yml` touch all: version
 # pins live there). Manual runs take `workflows`/`renovate` checkboxes, both on by default.
-# One workflow, one required check: `check`. Draft PRs and docs-only PRs skip.
+# One workflow, one required check: `check`. Docs-only PRs skip every area; draft PRs fail `check`.
 name: CI
 
 on:
@@ -157,5 +157,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: exit 1
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            .changes.result == "success"
+            and (.changes.outputs | [.workflows, .renovate, .reusable] | all(. == "true" or . == "false"))
+            and all(.[]; .result == "success" or .result == "skipped")
+            and (.changes.outputs.workflows != "true" or (.actionlint.result == "success" and .zizmor.result == "success"))
+            and (.changes.outputs.renovate != "true" or ."renovate-config".result == "success")
+            and (.changes.outputs.reusable != "true" or ."lint-reusable".result == "success")
+          ' <<< "$NEEDS" > /dev/null || {
+            echo "::error::draft PR, a job failed, or a selected area did not run"
+            echo "$NEEDS"
+            exit 1
+          }

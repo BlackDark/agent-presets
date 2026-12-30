@@ -10,6 +10,7 @@
 #       zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
 #       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 # Tool versions live here; consumers drop actionlint from mise.toml and their own lint jobs.
+# The actionlint job also fails any job missing from the `needs` of an `if: always()` job named `check`.
 name: lint
 
 on:
@@ -35,6 +36,10 @@ on:
         description: Validate the repo's Renovate config.
         type: boolean
         default: true
+      gate-exempt:
+        description: Space-separated job ids that `check` intentionally does not need.
+        type: string
+        default: ""
       runs-on:
         description: Runner for all lint jobs as JSON (string or array, e.g. `["self-hosted","Linux"]`). Workflow inputs cannot be arrays, so the caller passes JSON and `fromJSON` decodes it.
         type: string
@@ -48,6 +53,8 @@ env:
   ACTIONLINT_VERSION: "1.7.12"
   # renovate: datasource=npm depName=renovate
   RENOVATE_VERSION: "45.57.0"
+  # renovate: datasource=npm depName=yaml
+  YAML_VERSION: "2.9.1"
 
 jobs:
   actionlint:
@@ -77,6 +84,38 @@ jobs:
           gh attestation verify "$RUNNER_TEMP/$archive" --repo rhysd/actionlint
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" -color
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Every job is gated by check
+        env:
+          GATE_EXEMPT: ${{ inputs.gate-exempt }}
+        run: | # zizmor: ignore[adhoc-packages]
+          dir="$RUNNER_TEMP/gate"
+          npm install --prefix "$dir" --no-audit --no-fund "yaml@${YAML_VERSION}"
+          NODE_PATH="$dir/node_modules" node <<'EOF'
+          const fs = require("fs");
+          const { parse } = require("yaml");
+          const root = ".github/workflows";
+          const exempt = (process.env.GATE_EXEMPT || "").split(/\s+/);
+          for (const file of fs.readdirSync(root).filter((name) => /\.ya?ml$/.test(name))) {
+            const jobs = parse(fs.readFileSync(`${root}/${file}`, "utf8"), { merge: true }).jobs || {};
+            if (!String(jobs.check?.if).includes("always()")) continue;
+            const needs = (id) => [jobs[id].needs || []].flat();
+            const after = new Set(["check"]);
+            for (let size = 0; size !== after.size; ) {
+              size = after.size;
+              Object.keys(jobs).filter((id) => needs(id).some((n) => after.has(n))).forEach((id) => after.add(id));
+            }
+            const gated = new Set([...needs("check"), ...after, ...exempt]);
+            const missing = Object.keys(jobs).filter((id) => !gated.has(id));
+            if (missing.length) {
+              console.log(`::error file=${root}/${file}::jobs missing from check.needs: ${missing.join(", ")}`);
+              process.exitCode = 1;
+            } else console.log(`${file}: every job is gated`);
+          }
+          EOF
 
   zizmor:
     if: inputs.zizmor
