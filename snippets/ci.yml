@@ -31,8 +31,9 @@
 #   `true`/`false`, `changes` not succeeding.
 # - Draft PRs skip `changes`, so `check` fails: a green draft result would satisfy the ruleset between
 #   "ready for review" and the new run.
-# - Every job is listed in `check`'s `needs`, except jobs that run after `check`. `lint.yml` enforces it;
-#   name intentional others in its `gate-exempt` input.
+# - Every job is listed in `check`'s `needs`, except jobs that run after `check`. `lint.yml` enforces it from
+#   the release after v1.4.1; name intentional others in its `gate-exempt` input (older pins reject the input).
+# - A manual run with areas unticked still passes `check` for that commit: untick only to debug.
 # - Caches save only when this file is the workflow that push to main started (`github.workflow == 'CI'`).
 #   A called workflow inherits the caller's github context, so a release-please push to main would otherwise
 #   save. PRs and release calls stay restore-only. Saves from PRs crowd the 10 GB

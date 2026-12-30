@@ -10,7 +10,8 @@
 #       zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
 #       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 # Tool versions live here; consumers drop actionlint from mise.toml and their own lint jobs.
-# The actionlint job also fails any job missing from the `needs` of an `if: always()` job named `check`.
+# The actionlint job (so `actionlint: true`) also fails a `check` job without `if: always()`, and any job
+# missing from its `needs`.
 name: lint
 
 on:
@@ -93,27 +94,36 @@ jobs:
           GATE_EXEMPT: ${{ inputs.gate-exempt }}
         run: | # zizmor: ignore[adhoc-packages]
           dir="$RUNNER_TEMP/gate"
-          npm install --prefix "$dir" --no-audit --no-fund "yaml@${YAML_VERSION}"
-          NODE_PATH="$dir/node_modules" node <<'EOF'
+          npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund "yaml@${YAML_VERSION}"
+          YAML_MODULE="$dir/node_modules/yaml" node <<'EOF'
           const fs = require("fs");
-          const { parse } = require("yaml");
+          // absolute path: a node_modules/ in the checkout must not shadow the pinned parser
+          const { parse } = require(process.env.YAML_MODULE);
           const root = ".github/workflows";
           const exempt = (process.env.GATE_EXEMPT || "").split(/\s+/);
           for (const file of fs.readdirSync(root).filter((name) => /\.ya?ml$/.test(name))) {
-            const jobs = parse(fs.readFileSync(`${root}/${file}`, "utf8"), { merge: true }).jobs || {};
-            if (!String(jobs.check?.if).includes("always()")) continue;
-            const needs = (id) => [jobs[id].needs || []].flat();
-            const after = new Set(["check"]);
-            for (let size = 0; size !== after.size; ) {
-              size = after.size;
-              Object.keys(jobs).filter((id) => needs(id).some((n) => after.has(n))).forEach((id) => after.add(id));
-            }
-            const gated = new Set([...needs("check"), ...after, ...exempt]);
-            const missing = Object.keys(jobs).filter((id) => !gated.has(id));
-            if (missing.length) {
-              console.log(`::error file=${root}/${file}::jobs missing from check.needs: ${missing.join(", ")}`);
+            const jobs = parse(fs.readFileSync(`${root}/${file}`, "utf8"), { merge: true })?.jobs || {};
+            const fail = (message) => {
+              console.log(`::error file=${root}/${file}::${message}`);
               process.exitCode = 1;
-            } else console.log(`${file}: every job is gated`);
+            };
+            const needs = (id) => [jobs[id].needs || []].flat();
+            for (const gate of Object.keys(jobs).filter((id) => id === "check" || jobs[id].name === "check")) {
+              // without always() a failed need skips the gate, and a skipped required check passes
+              if (!String(jobs[gate].if).includes("always()")) {
+                fail(`job ${gate} needs \`if: always()\``);
+                continue;
+              }
+              const after = new Set([gate]);
+              for (let size = 0; size !== after.size; ) {
+                size = after.size;
+                Object.keys(jobs).filter((id) => needs(id).some((n) => after.has(n))).forEach((id) => after.add(id));
+              }
+              const gated = new Set([...needs(gate), ...after, ...exempt]);
+              const missing = Object.keys(jobs).filter((id) => !gated.has(id));
+              if (missing.length) fail(`jobs missing from ${gate}.needs: ${missing.join(", ")}`);
+              else console.log(`${file}: every job is gated`);
+            }
           }
           EOF
 

@@ -83,7 +83,7 @@ EOF
 ## Path filters
 
 - The required workflow runs on every PR; `check` aggregates area results (a skipped workflow reports no check).
-- A skipped job satisfies a required check, so `check` proves what ran: each selected area succeeded, each output is `true`/`false`, `changes` succeeded (draft PRs therefore fail). `lint.yml` fails a job missing from `check`'s `needs`.
+- A skipped job satisfies a required check, so `check` proves what ran: each selected area succeeded, each output is `true`/`false`, `changes` succeeded (draft PRs therefore fail). `lint.yml` (after v1.4.1, with `actionlint` on) fails a job missing from `check`'s `needs`.
 - `git diff --no-renames -z`: renames count both sides, filenames stay whole.
 - Map every input of an area: config, lockfiles, build scripts, Dockerfiles, `.dockerignore`, the workflow itself.
 - Any `.github/workflows/*` change runs every area: `ci.yml` may call the others.
