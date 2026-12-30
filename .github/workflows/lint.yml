@@ -11,7 +11,8 @@
 #       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 # Tool versions live here; consumers drop actionlint from mise.toml and their own lint jobs.
 # The actionlint job (so `actionlint: true`) also fails a `check` job without `if: always()`, and any job
-# missing from its `needs`.
+# missing from its `needs`. With `canonical-gate: true` it also fails a `check` step that differs from
+# snippets/ci.yml and a needed job with `continue-on-error`.
 name: lint
 
 on:
@@ -41,6 +42,10 @@ on:
         description: Space-separated job ids that `check` intentionally does not need.
         type: string
         default: ""
+      canonical-gate:
+        description: Also require the snippet's exact `check` step and no `continue-on-error` in needed jobs.
+        type: boolean
+        default: false
       runs-on:
         description: Runner for all lint jobs as JSON (string or array, e.g. `["self-hosted","Linux"]`). Workflow inputs cannot be arrays, so the caller passes JSON and `fromJSON` decodes it.
         type: string
@@ -92,6 +97,7 @@ jobs:
       - name: Every job is gated by check
         env:
           GATE_EXEMPT: ${{ inputs.gate-exempt }}
+          CANONICAL_GATE: ${{ inputs.canonical-gate }}
         run: | # zizmor: ignore[adhoc-packages]
           dir="$RUNNER_TEMP/gate"
           npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund "yaml@${YAML_VERSION}"
@@ -101,15 +107,49 @@ jobs:
           const { parse } = require(process.env.YAML_MODULE);
           const root = ".github/workflows";
           const exempt = (process.env.GATE_EXEMPT || "").split(/\s+/);
+          const strict = process.env.CANONICAL_GATE === "true";
+          const CANONICAL = `jq -e 'length > 0 and (.changes.outputs // {}) as $want
+            | all(to_entries[]; .value.result == "success"
+                or (.value.result == "skipped" and $want[.key] == "false"))' <<< "$NEEDS" > /dev/null || {
+            echo "::error::draft PR, a job failed, or a job was skipped that changes did not deselect"
+            jq 'map_values(.result)' <<< "$NEEDS"; exit 1; }`;
+          // line by line, so reindenting passes but joining lines does not
+          const lines = (text) => String(text).split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
+          const bare = (expression) => String(expression).replace(/^\$\{\{(.*)\}\}$/s, "$1").replace(/\s/g, "");
+          const load = (name) => parse(fs.readFileSync(`${root}/${name}`, "utf8"), { merge: true })?.jobs || {};
+          const fail = (name, message) => {
+            console.log(`::error file=${root}/${name}::${message}`);
+            process.exitCode = 1;
+          };
+          const forbidSoftFailure = (name, id, job) => {
+            if ([job, ...(job.steps || [])].some((part) => part["continue-on-error"]))
+              fail(name, `job ${id}: continue-on-error hides a failure from check`);
+            if (String(job.uses).startsWith("./")) {
+              const called = String(job.uses).split("/").pop();
+              for (const [inner, value] of Object.entries(load(called))) forbidSoftFailure(called, inner, value);
+            }
+          };
+          const compare = (name, id, jobs) => {
+            const gate = jobs[id];
+            const step = gate.steps?.[0] || {};
+            const extra = [
+              ...Object.keys(gate).filter((key) => !["name", "if", "needs", "runs-on", "timeout-minutes", "permissions", "steps"].includes(key)),
+              ...Object.keys(step).filter((key) => !["name", "env", "run"].includes(key)),
+            ];
+            if (bare(gate.if) !== "always()") fail(name, `job ${id} needs exactly \`if: always()\``);
+            if (extra.length) fail(name, `job ${id} must not set: ${extra.join(", ")}`);
+            if (Object.keys(step.env || {}).join() !== "NEEDS" || bare(step.env.NEEDS) !== "toJSON(needs)" || lines(step.run) !== lines(CANONICAL))
+              fail(name, `the first step of ${id} differs from the gate in agent-presets snippets/ci.yml`);
+            for (const needed of [gate.needs || []].flat()) forbidSoftFailure(name, needed, jobs[needed] || {});
+          };
+          let gates = 0;
           for (const file of fs.readdirSync(root).filter((name) => /\.ya?ml$/.test(name))) {
-            const jobs = parse(fs.readFileSync(`${root}/${file}`, "utf8"), { merge: true })?.jobs || {};
-            const fail = (message) => {
-              console.log(`::error file=${root}/${file}::${message}`);
-              process.exitCode = 1;
-            };
+            const jobs = load(file);
             const needs = (id) => [jobs[id].needs || []].flat();
             for (const gate of Object.keys(jobs).filter((id) => id === "check" || jobs[id].name === "check")) {
-              // without always() a failed need skips the gate, and a skipped required check passes
+              gates += 1;
+              if (strict) compare(file, gate, jobs);
+            // without always() a failed need skips the gate, and a skipped required check passes
               if (!String(jobs[gate].if).includes("always()")) {
                 fail(`job ${gate} needs \`if: always()\``);
                 continue;
@@ -125,6 +165,7 @@ jobs:
               else console.log(`${file}: every job is gated`);
             }
           }
+          if (strict && !gates) fail("ci.yml", "no job named check");
           EOF
 
   zizmor:
