@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/BlackDark/agent-presets/compare/v1.5.0...v1.6.0) (2026-12-31)
+
+
+### Features
+
+* **ci:** same check step in every repo, decisions only in changes ([#95](https://github.com/BlackDark/agent-presets/issues/95)) (@BlackDark) ([a3fcb40](https://github.com/BlackDark/agent-presets/commit/a3fcb40511d4ff0b55ce685618e482c25bb0261b))
+
 ## [1.5.0](https://github.com/BlackDark/agent-presets/compare/v1.4.1...v1.5.0) (2026-12-30)
 
 
