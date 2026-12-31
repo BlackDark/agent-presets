@@ -124,7 +124,8 @@ jobs:
     uses: BlackDark/agent-presets/.github/workflows/lint.yml@488a7579d5d777dc9bc95841d776d583af88761c # v1.5.0
     with:
       ref: ${{ needs.changes.outputs.sha }}
-      # The first release after v1.5.0 adds `canonical-gate: true`; add it with that pin bump.
+      # With the first release after v1.5.0, add: canonical-gate: ${{ inputs.ref == '' }}
+      # (off for release calls: they lint an old tag, whose gate may predate this one)
       actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
       zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
       renovate: ${{ needs.changes.outputs.renovate == 'true' }}

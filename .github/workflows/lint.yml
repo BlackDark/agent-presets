@@ -2,17 +2,18 @@
 # Call it from ci.yml (pin the SHA; Renovate bumps it):
 #   lint:
 #     needs: changes
-#     if: needs.changes.outputs.workflows == 'true' || needs.changes.outputs.renovate == 'true'
-#     uses: BlackDark/agent-presets/.github/workflows/lint.yml@<sha> # vX
+#     if: needs.changes.outputs.lint == 'true'
+#     uses: BlackDark/agent-presets/.github/workflows/lint.yml@<sha> # vX.Y.Z
 #     with:
 #       ref: ${{ needs.changes.outputs.sha }}
+#       canonical-gate: ${{ inputs.ref == '' }} # a release call lints an old tag, whose gate may predate this one
 #       actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
 #       zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
 #       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 # Tool versions live here; consumers drop actionlint from mise.toml and their own lint jobs.
 # The actionlint job (so `actionlint: true`) also fails a `check` job without `if: always()`, and any job
-# missing from its `needs`. With `canonical-gate: true` it also fails a `check` step that differs from
-# snippets/ci.yml and a needed job with `continue-on-error`.
+# missing from its `needs`. With `canonical-gate: true` it also requires one `check` job named `check`, the first
+# step of snippets/ci.yml and no `continue-on-error`. It catches accidental drift, not a deliberate bypass.
 name: lint
 
 on:
@@ -137,14 +138,17 @@ jobs:
               ...Object.keys(gate).filter((key) => !["name", "if", "needs", "runs-on", "timeout-minutes", "permissions", "steps"].includes(key)),
               ...Object.keys(step).filter((key) => !["name", "env", "run"].includes(key)),
             ];
+            if (gate.name !== undefined && gate.name !== "check") fail(name, `job ${id} must report as check, not ${gate.name}`);
             if (bare(gate.if) !== "always()") fail(name, `job ${id} needs exactly \`if: always()\``);
             if (extra.length) fail(name, `job ${id} must not set: ${extra.join(", ")}`);
-            if (Object.keys(step.env || {}).join() !== "NEEDS" || bare(step.env.NEEDS) !== "toJSON(needs)" || lines(step.run) !== lines(CANONICAL))
+            if (Object.keys(step.env || {}).join() !== "NEEDS" || !/^\$\{\{\s*toJSON\(needs\)\s*\}\}$/.test(step.env.NEEDS) || lines(step.run) !== lines(CANONICAL))
               fail(name, `the first step of ${id} differs from the gate in agent-presets snippets/ci.yml`);
             // the step inherits it, and a shell like `bash -c "exit 0" {0}` passes without running the gate
             const shell = workflow.defaults?.run?.shell;
             if (shell && shell !== "bash") fail(name, `defaults.run.shell must be bash or unset for ${id}`);
             if (workflow.env?.BASH_ENV !== undefined) fail(name, `workflow env must not set BASH_ENV: it runs before ${id}`);
+            if ((gate.steps || []).some((other) => other["continue-on-error"]))
+              fail(name, `job ${id}: continue-on-error hides a failure from check`);
             for (const needed of [gate.needs || []].flat()) forbidSoftFailure(name, needed, jobs[needed] || {});
           };
           let gates = 0;
@@ -171,7 +175,7 @@ jobs:
               else console.log(`${file}: every job is gated`);
             }
           }
-          if (strict && !gates) fail("ci.yml", "no job named check");
+          if (strict && gates !== 1) fail("ci.yml", `need exactly one job named check across all workflows, found ${gates}`);
           EOF
 
   zizmor:

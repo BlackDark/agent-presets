@@ -83,6 +83,18 @@ jobs:
           # snippets call ./.github/workflows/ci.yml, which exists only in the target repo
           ./actionlint -color -ignore "could not read reusable workflow file"
           ./actionlint -color -ignore "could not read reusable workflow file" snippets/*.yml
+      # lint-reusable reads only .github/workflows: run its gate validator on the snippet too
+      - name: snippets/ci.yml passes the strict gate
+        run: | # zizmor: ignore[adhoc-packages]
+          lint="$PWD/.github/workflows/lint.yml"
+          mkdir -p "$RUNNER_TEMP/snippet/.github/workflows"
+          cp snippets/ci.yml "$RUNNER_TEMP/snippet/.github/workflows/"
+          yq '.jobs.actionlint.steps[] | select(.env.CANONICAL_GATE) | .run' "$lint" > "$RUNNER_TEMP/gate.sh"
+          test -s "$RUNNER_TEMP/gate.sh"
+          YAML_VERSION="$(yq '.env.YAML_VERSION' "$lint")"
+          export YAML_VERSION
+          cd "$RUNNER_TEMP/snippet"
+          CANONICAL_GATE=true bash -e "$RUNNER_TEMP/gate.sh"
 
   renovate-config:
     needs: changes
@@ -132,7 +144,7 @@ jobs:
     if: needs.changes.outputs.lint-reusable == 'true'
     uses: ./.github/workflows/lint.yml # zizmor: ignore[self-repository] tests this commit's version
     with:
-      renovate: false # renovate-config job above validates template + own config
+      renovate: ${{ needs.changes.outputs.renovate-config == 'true' }} # exercises lint.yml's own validator job
       canonical-gate: true
 
   # The one required check in the ruleset
