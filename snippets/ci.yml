@@ -121,11 +121,11 @@ jobs:
   lint:
     needs: changes
     if: needs.changes.outputs.lint == 'true'
-    uses: BlackDark/agent-presets/.github/workflows/lint.yml@488a7579d5d777dc9bc95841d776d583af88761c # v1.5.0
+    uses: BlackDark/agent-presets/.github/workflows/lint.yml@1be954829fcf9aa46331dc98bd072db7c0da0242 # v1.6.0
     with:
       ref: ${{ needs.changes.outputs.sha }}
-      # With the first release after v1.5.0, add: canonical-gate: ${{ inputs.ref == '' }}
-      # (off for release calls: they lint an old tag, whose gate may predate this one)
+      # Off for release calls: they lint an old tag, whose gate may predate this one.
+      canonical-gate: ${{ inputs.ref == '' }}
       actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
       zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
