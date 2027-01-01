@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/BlackDark/agent-presets/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+
+### Features
+
+* lint.yml always checks the snippet's check step, so unadopted repos turn red ([#102](https://github.com/BlackDark/agent-presets/issues/102)) (@BlackDark) ([06906a0](https://github.com/BlackDark/agent-presets/commit/06906a02bfe11a806e2c88aa9f411af413df9a0c))
+* **snippets:** pin lint.yml v1.6.0 and turn on the strict gate ([#100](https://github.com/BlackDark/agent-presets/issues/100)) (@BlackDark) ([a7ff75b](https://github.com/BlackDark/agent-presets/commit/a7ff75b4df93795dca61193e58874fb17ceec51e))
+
 ## [1.6.0](https://github.com/BlackDark/agent-presets/compare/v1.5.0...v1.6.0) (2026-12-31)
 
 
