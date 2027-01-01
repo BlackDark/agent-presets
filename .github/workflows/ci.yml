@@ -145,7 +145,6 @@ jobs:
     uses: ./.github/workflows/lint.yml # zizmor: ignore[self-repository] tests this commit's version
     with:
       renovate: ${{ needs.changes.outputs.renovate-config == 'true' }} # exercises lint.yml's own validator job
-      canonical-gate: true
 
   # The one required check in the ruleset
   check:

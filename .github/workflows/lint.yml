@@ -12,7 +12,7 @@
 #       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 # Tool versions live here; consumers drop actionlint from mise.toml and their own lint jobs.
 # The actionlint job (so `actionlint: true`) also fails a `check` job without `if: always()`, and any job
-# missing from its `needs`. With `canonical-gate: true` it also requires one `check` job named `check`, the first
+# missing from its `needs`. Unless `canonical-gate: false`, it also requires one `check` job named `check`, the first
 # step of snippets/ci.yml and no `continue-on-error`. It catches accidental drift, not a deliberate bypass.
 name: lint
 
@@ -46,7 +46,7 @@ on:
       canonical-gate:
         description: Also require the snippet's exact `check` step and no `continue-on-error` in needed jobs.
         type: boolean
-        default: false
+        default: true
       runs-on:
         description: Runner for all lint jobs as JSON (string or array, e.g. `["self-hosted","Linux"]`). Workflow inputs cannot be arrays, so the caller passes JSON and `fromJSON` decodes it.
         type: string
