@@ -84,17 +84,17 @@ jobs:
           ./actionlint -color -ignore "could not read reusable workflow file"
           ./actionlint -color -ignore "could not read reusable workflow file" snippets/*.yml
       # lint-reusable reads only .github/workflows: run its gate validator on the snippet too
-      - name: snippets/ci.yml passes the strict gate
+      - name: snippets/ci.yml passes the gate check
         run: | # zizmor: ignore[adhoc-packages]
           lint="$PWD/.github/workflows/lint.yml"
           mkdir -p "$RUNNER_TEMP/snippet/.github/workflows"
           cp snippets/ci.yml "$RUNNER_TEMP/snippet/.github/workflows/"
-          yq '.jobs.actionlint.steps[] | select(.env.CANONICAL_GATE) | .run' "$lint" > "$RUNNER_TEMP/gate.sh"
+          yq '.jobs.actionlint.steps[] | select(.name == "Every job is gated by check") | .run' "$lint" > "$RUNNER_TEMP/gate.sh"
           test -s "$RUNNER_TEMP/gate.sh"
           YAML_VERSION="$(yq '.env.YAML_VERSION' "$lint")"
           export YAML_VERSION
           cd "$RUNNER_TEMP/snippet"
-          CANONICAL_GATE=true bash -e "$RUNNER_TEMP/gate.sh"
+          bash -e "$RUNNER_TEMP/gate.sh"
 
   renovate-config:
     needs: changes
@@ -153,7 +153,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      # lint.yml compares this step (`canonical-gate`): the same in every repo, change what `changes` outputs instead.
+      # lint.yml compares this step: the same in every repo, change what `changes` outputs instead.
       - env:
           NEEDS: ${{ toJSON(needs) }}
         run: |

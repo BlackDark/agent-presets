@@ -6,14 +6,13 @@
 #     uses: BlackDark/agent-presets/.github/workflows/lint.yml@<sha> # vX.Y.Z
 #     with:
 #       ref: ${{ needs.changes.outputs.sha }}
-#       canonical-gate: ${{ inputs.ref == '' }} # a release call lints an old tag, whose gate may predate this one
 #       actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
 #       zizmor: ${{ needs.changes.outputs.workflows == 'true' }}
 #       renovate: ${{ needs.changes.outputs.renovate == 'true' }}
 # Tool versions live here; consumers drop actionlint from mise.toml and their own lint jobs.
 # The actionlint job (so `actionlint: true`) also fails a `check` job without `if: always()`, and any job
-# missing from its `needs`. Unless `canonical-gate: false`, it also requires one `check` job named `check`, the first
-# step of snippets/ci.yml and no `continue-on-error`. It catches accidental drift, not a deliberate bypass.
+# missing from its `needs`. It requires exactly one `check` job, named `check`, whose first step is the one in
+# snippets/ci.yml, and no `continue-on-error`. It catches accidental drift, not a deliberate bypass.
 name: lint
 
 on:
@@ -43,10 +42,6 @@ on:
         description: Space-separated job ids that `check` intentionally does not need.
         type: string
         default: ""
-      canonical-gate:
-        description: Also require the snippet's exact `check` step and no `continue-on-error` in needed jobs.
-        type: boolean
-        default: true
       runs-on:
         description: Runner for all lint jobs as JSON (string or array, e.g. `["self-hosted","Linux"]`). Workflow inputs cannot be arrays, so the caller passes JSON and `fromJSON` decodes it.
         type: string
@@ -98,7 +93,6 @@ jobs:
       - name: Every job is gated by check
         env:
           GATE_EXEMPT: ${{ inputs.gate-exempt }}
-          CANONICAL_GATE: ${{ inputs.canonical-gate }}
         run: | # zizmor: ignore[adhoc-packages]
           dir="$RUNNER_TEMP/gate"
           npm install --prefix "$dir" --ignore-scripts --no-audit --no-fund "yaml@${YAML_VERSION}"
@@ -108,7 +102,6 @@ jobs:
           const { parse } = require(process.env.YAML_MODULE);
           const root = ".github/workflows";
           const exempt = (process.env.GATE_EXEMPT || "").split(/\s+/);
-          const strict = process.env.CANONICAL_GATE === "true";
           const CANONICAL = `jq -e '(.changes.outputs // {}) as $want
             | length > 0 and all(to_entries[]; .value.result == "success"
                 or (.value.result == "skipped" and $want[.key] == "false"))' <<< "$NEEDS" > /dev/null || {
@@ -139,6 +132,7 @@ jobs:
               ...Object.keys(step).filter((key) => !["name", "env", "run"].includes(key)),
             ];
             if (gate.name !== undefined && gate.name !== "check") fail(name, `job ${id} must report as check, not ${gate.name}`);
+            // without always() a failed need skips the gate, and a skipped required check passes
             if (bare(gate.if) !== "always()") fail(name, `job ${id} needs exactly \`if: always()\``);
             if (extra.length) fail(name, `job ${id} must not set: ${extra.join(", ")}`);
             if (Object.keys(step.env || {}).join() !== "NEEDS" || !/^\$\{\{\s*toJSON\(needs\)\s*\}\}$/.test(step.env.NEEDS) || lines(step.run) !== lines(CANONICAL))
@@ -158,12 +152,7 @@ jobs:
             const needs = (id) => [jobs[id].needs || []].flat();
             for (const gate of Object.keys(jobs).filter((id) => id === "check" || jobs[id].name === "check")) {
               gates += 1;
-              if (strict) compare(file, gate, workflow);
-            // without always() a failed need skips the gate, and a skipped required check passes
-              if (!String(jobs[gate].if).includes("always()")) {
-                fail(file, `job ${gate} needs \`if: always()\``);
-                continue;
-              }
+              compare(file, gate, workflow);
               const after = new Set([gate]);
               for (let size = 0; size !== after.size; ) {
                 size = after.size;
@@ -175,7 +164,7 @@ jobs:
               else console.log(`${file}: every job is gated`);
             }
           }
-          if (strict && gates !== 1) fail("ci.yml", `need exactly one job named check across all workflows, found ${gates}`);
+          if (gates !== 1) fail("ci.yml", `need exactly one job named check across all workflows, found ${gates}`);
           EOF
 
   zizmor:
