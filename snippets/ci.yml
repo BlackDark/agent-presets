@@ -97,7 +97,7 @@ jobs:
         with:
           ref: ${{ needs.changes.outputs.sha }}
           persist-credentials: false
-      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1 tools from mise.toml; Rust from rust-toolchain.toml via rustup
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0 tools from mise.toml; Rust from rust-toolchain.toml via rustup
         with:
           cache_save: ${{ github.workflow == 'CI' && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
       # TS repos only. Delete the cache steps a repo doesn't need.
@@ -123,7 +123,7 @@ jobs:
   lint:
     needs: changes
     if: needs.changes.outputs.lint == 'true'
-    uses: BlackDark/agent-presets/.github/workflows/lint.yml@1be954829fcf9aa46331dc98bd072db7c0da0242 # v1.6.0
+    uses: BlackDark/agent-presets/.github/workflows/lint.yml@36d50b127f487b86ecc51694d66b6dc139c02a70 # v1.7.0
     with:
       ref: ${{ needs.changes.outputs.sha }}
       actionlint: ${{ needs.changes.outputs.workflows == 'true' }}
