@@ -53,6 +53,8 @@ Details live in each file, not here.
 - [`renovate.template.json5`](templates/renovate.template.json5): dependency updates
 - [`FUNDING.yml`](templates/FUNDING.yml): Ko-fi and GitHub Sponsors
 - [`code-review.prompt.md`](templates/code-review.prompt.md): prompt for a scenario-backed code review
+- [`mkdocs.yml`](templates/mkdocs.yml) + [`requirements-docs.txt`](templates/requirements-docs.txt): docs site at level 3, Zensical default
+- [`starlight-website/`](templates/starlight-website/README.md): Starlight starter when i18n, brand pages or no-Python CI matter; builds `docs/` in place
 
 **[`snippets/`](snippets/)**: files to copy and adapt.
 - [`ci.yml`](snippets/ci.yml): the CI for every repo, one `check` gate
@@ -60,6 +62,7 @@ Details live in each file, not here.
 - [`docker-release.yml`](snippets/docker-release.yml): multi-arch image on GHCR
 - [`codeql.yml`](snippets/codeql.yml): opt-in CodeQL for public repos
 - [`orval.config.ts`](snippets/orval.config.ts) + [`orval-http.ts`](snippets/orval-http.ts): validated TypeScript client from OpenAPI
+- [`docs-pages.yml`](snippets/docs-pages.yml): docs-site build and deploy jobs for `ci.yml` (PRs build, main deploys to Pages)
 - [`mise.toml`](snippets/mise.toml), [`rust-toolchain.toml`](snippets/rust-toolchain.toml): pinned tools
 - [`lint.yml`](.github/workflows/lint.yml): reusable lint workflow, called from `ci.yml`
 

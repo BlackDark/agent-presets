@@ -1,0 +1,2 @@
+# Docs site build, level 3 only (from BlackDark/agent-presets). Pinned; Renovate bumps.
+zensical==0.1.8

@@ -1,0 +1,72 @@
+# Docs site jobs (from BlackDark/agent-presets), level 3 only (stack/docs.md). A whole workflow only so it can
+# be linted: paste `docs` and `docs-deploy` into ci.yml under `jobs:`, then edit ci.yml:
+# - `changes`: add the output `docs: ${{ steps.areas.outputs.docs }}` and set it everywhere `app` is set
+#   (manual-run input included), with
+#     case "$path" in docs/*|mkdocs.yml|requirements-docs.txt|website/*|mise.toml|.github/workflows/*) docs=true ;; esac
+#   Add mkdocs.yml, requirements-docs.txt and website/* to the paths that skip `app`.
+# - `docs`: add `needs: changes`, `if: needs.changes.outputs.docs == 'true'` and the checkout input
+#   `ref: ${{ needs.changes.outputs.sha }}`.
+# - `check`: add `docs` to `needs`, not `docs-deploy`: a newer push cancels a queued deploy, which would fail the gate.
+# - Every job that calls ci.yml (release.yml, and `publish` in release-please.yml): grant `contents: read`,
+#   `pages: write`, `id-token: write` on top of what it has. GitHub rejects the whole run when a called job
+#   asks for more than its caller grants, even if that job would be skipped.
+# mise.toml: add `uv = "<pin>"`. Repo settings: Pages source = GitHub Actions.
+# Starlight (templates/starlight-website) instead of Zensical: node and pnpm in mise.toml instead of uv, and in `docs`
+# - checkout with `fetch-depth: 0`: a shallow clone dates every page to the newest commit
+# - replace the zensical step with `pnpm --dir website install --frozen-lockfile`, `pnpm --dir website typecheck` and
+#   `pnpm --dir website build`
+# - artifact `path: website/dist`
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      deploy: ${{ steps.main.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          cache_save: ${{ github.workflow == 'CI' && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+      - run: uv run --no-project --with-requirements requirements-docs.txt zensical build --clean
+      # Decided before `docs-deploy` queues: there, an outdated run would cancel the newest run's pending deploy
+      - if: github.workflow == 'CI' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$sha" = "$GITHUB_SHA" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.main.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  # Apart from `docs`: on a PR the github-pages environment rejects the branch, and PR code must not get the Pages token.
+  docs-deploy:
+    needs: docs
+    if: needs.docs.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

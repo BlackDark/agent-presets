@@ -48,5 +48,8 @@ Repo size matters: binaries only when they earn their bytes.
 
 ## Site
 
-- **Zensical** on GitHub Pages, version pinned in `mise.toml` **(watch)**: pre-1.0. Reads `mkdocs.yml` and `docs/`.
-- Deploy from CI on pushes to main; PRs build without deploying.
+Level 3 only; deployed to GitHub Pages from CI on pushes to main, PRs build without deploying: jobs from [docs-pages.yml](../snippets/docs-pages.yml).
+
+- **Zensical** (default) **(watch)**: pre-1.0. [mkdocs.yml](../templates/mkdocs.yml) + pin in [requirements-docs.txt](../templates/requirements-docs.txt) (mise has no registry entry), run through uv. Fallback if it breaks: MkDocs Material builds the same `mkdocs.yml`, but add `markdown_extensions` (`admonition`, `attr_list`, ...), which Zensical enables by default and MkDocs does not.
+- **Starlight** when the repo needs i18n or heavy brand pages, or is a TS/Bun repo that keeps Python out of CI: copy [starlight-website/](../templates/starlight-website/README.md), record the choice in the project's `AGENTS.md`.
+- VitePress: only where a repo already uses it; no template.
